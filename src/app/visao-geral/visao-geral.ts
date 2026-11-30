@@ -1,19 +1,18 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { NgStyle } from '@angular/common';
-import { CartaoTotal } from './cartao-total/cartao-total';
+import { TotaisVisaoGeral } from './services/totais-visao-geral';
+import { CartaoTotal } from './components/cartao-total/cartao-total';
 
 @Component({
   imports: [NgStyle, CartaoTotal],
+  providers: [TotaisVisaoGeral],
   selector: 'app-visao-geral',
   styleUrl: './visao-geral.css',
   templateUrl: './visao-geral.html',
 })
 export class VisaoGeral {
-  protected readonly totais = [
-    { area: 'Clientes', quantidade: 3 },
-    { area: 'Produtos', quantidade: 5 },
-    { area: 'Pedidos', quantidade: 0 },
-  ];
+  private readonly totaisVisaoGeral = inject(TotaisVisaoGeral);
 
+  protected readonly totais = this.totaisVisaoGeral.listarTotais();
   protected readonly areaSelecionada = signal<string | null>(null);
 }

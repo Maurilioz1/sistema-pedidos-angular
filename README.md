@@ -8,6 +8,7 @@ O projeto tem foco na separação de responsabilidades entre componentes e na or
 
 - Etapa 1 — Configuração e Estrutura Inicial.
 - Etapa 2 — Componentes e Interatividade.
+- Etapa 3 — Arquitetura com Serviços e Módulos.
 
 ## Tecnologias
 
@@ -48,8 +49,10 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 | `src/app/app.config.ts` | Definir a configuração da aplicação. |
 | `src/app/app.ts` e `src/app/app.html` | Compor a tela com o cabeçalho e a visão geral. |
 | `src/app/layout/cabecalho/` | Apresentar o nome do sistema no cabeçalho. |
-| `src/app/visao-geral/` | Organizar os totais fictícios e controlar a seleção da área. |
-| `src/app/visao-geral/cartao-total/` | Exibir o nome e o total de uma área, sinalizar o estado de seleção e emitir o evento de clique. |
+| `src/app/visao-geral/` | Compor os cartões e controlar a seleção da área. |
+| `src/app/visao-geral/visao-geral.module.ts` | Exportar a tela de visão geral para o componente raiz. |
+| `src/app/visao-geral/components/cartao-total/` | Exibir o nome e o total de uma área, sinalizar o estado de seleção e emitir o evento de clique. |
+| `src/app/visao-geral/services/totais-visao-geral.ts` | Fornecer os totais fictícios de clientes, produtos e pedidos. |
 
 ## Recursos implementados
 
@@ -72,13 +75,21 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 - Bloco `@if` para exibir a mensagem com a área selecionada após o primeiro clique.
 - Estilização dinâmica com CSS e `aria-pressed`, que também comunica o estado de seleção a tecnologias assistivas.
 
+### Arquitetura com serviços e módulos
+
+- Organização por funcionalidade, com as pastas `components/` e `services/` dentro de `visao-geral/`.
+- Injeção do serviço `TotaisVisaoGeral` com `inject()` e registro do provedor no escopo da `VisaoGeral`. O serviço fornece os totais e o componente controla a seleção.
+- O `VisaoGeralModule` importa e exporta o componente standalone `VisaoGeral`. O `App` usa a tela por meio do módulo, enquanto `CartaoTotal` é uma dependência interna da tela.
+
 ## Uso de Inteligência Artificial
 
 Usei o ChatGPT (Codex) como apoio para organizar componentes, entender recursos do Angular e analisar falhas nos testes.
 
+Na Etapa 3, revisei com o Codex a proposta inicial de colocar o serviço na raiz de `visao-geral/`. Adotei subpastas por responsabilidade dentro da funcionalidade para acomodar o crescimento previsto no enunciado. Mantive a seleção na tela e extraí a consulta dos totais para um serviço, preparando a evolução da fonte dos dados.
+
 ## Validação
 
-O build foi concluído com `npm run build`, com geração dos bundles de navegador e servidor e pré-renderização de uma rota. Os cinco testes passaram com `npm test -- --watch=false`.
+O build foi concluído com `npm run build`, com geração dos bundles de navegador e servidor e pré-renderização de uma rota. Os seis testes passaram com `npm test -- --watch=false`, incluindo o teste do serviço de totais.
 
 | Cenário | Resultado |
 | --- | --- |
@@ -88,4 +99,4 @@ O build foi concluído com `npm run build`, com geração dos bundles de navegad
 
 ## Limites atuais
 
-Os totais são fictícios e definidos no componente de visão geral. A integração com a DummyJSON para consultar o catálogo de produtos está prevista para a Etapa 4.
+Os totais são fictícios e fornecidos pelo serviço da visão geral. A integração com a DummyJSON para consultar o catálogo de produtos está prevista para a Etapa 4.
