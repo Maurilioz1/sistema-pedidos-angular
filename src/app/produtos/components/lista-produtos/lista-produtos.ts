@@ -1,0 +1,40 @@
+import { AsyncPipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { CatalogoProdutos } from '../../services/catalogo-produtos';
+import { debounceTime, distinctUntilChanged, map, startWith, switchMap, catchError, of } from 'rxjs';
+
+@Component({
+  imports: [AsyncPipe, ReactiveFormsModule],
+  selector: 'app-lista-produtos',
+  styleUrl: './lista-produtos.css',
+  templateUrl: './lista-produtos.html',
+})
+export class ListaProdutos {
+  protected readonly formularioBusca = new FormGroup({
+    termo: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.minLength(2)],
+    }),
+  });
+
+  private readonly catalogoProdutos = inject(CatalogoProdutos);
+
+  protected readonly catalogo$ = this.formularioBusca.controls.termo.valueChanges.pipe(
+    map((termo) => termo.trim()),
+    debounceTime(300),
+    startWith(''),
+    distinctUntilChanged(),
+    switchMap((termo) => {
+      if (termo.length === 1) {
+        return of({ tipo: 'termo-invalido' } as const);
+      }
+
+      return this.catalogoProdutos.listarProdutos(termo).pipe(
+        map((catalogo) => ({ tipo: 'sucesso', catalogo }) as const),
+        startWith({ tipo: 'carregando' } as const),
+        catchError(() => of({ tipo: 'erro' } as const)),
+      );
+    }),
+  );
+}

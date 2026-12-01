@@ -1,10 +1,20 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { App } from './app';
+import { CatalogoProdutos } from './produtos/services/catalogo-produtos';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
+      providers: [
+        {
+          provide: CatalogoProdutos,
+          useValue: {
+            listarProdutos: () => of({ products: [], total: 0, skip: 0, limit: 10 }),
+          },
+        },
+      ],
     })
       .compileComponents();
   });
