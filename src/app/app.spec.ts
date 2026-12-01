@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { App } from './app';
 import { CatalogoProdutos } from './produtos/services/catalogo-produtos';
+import { CatalogoClientes } from './clientes/services/catalogo-clientes';
 
 describe('App', () => {
   beforeEach(async () => {
@@ -13,6 +14,10 @@ describe('App', () => {
           useValue: {
             listarProdutos: () => of({ products: [], total: 0, skip: 0, limit: 10 }),
           },
+        },
+        {
+          provide: CatalogoClientes,
+          useValue: { consultarTotalClientes: () => of(208) },
         },
       ],
     })

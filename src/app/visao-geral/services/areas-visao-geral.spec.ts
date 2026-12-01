@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { TotaisVisaoGeral } from './totais-visao-geral';
+import { AreasVisaoGeral } from './areas-visao-geral';
 
-describe('TotaisVisaoGeral', () => {
-  let service: TotaisVisaoGeral;
+describe('AreasVisaoGeral', () => {
+  let service: AreasVisaoGeral;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(TotaisVisaoGeral);
+    service = TestBed.inject(AreasVisaoGeral);
   });
 
   it('should be created', () => {

@@ -2,7 +2,7 @@
 
 Aplicação de gestão de clientes, produtos e pedidos desenvolvida como projeto acadêmico da disciplina Aplicações Corporativas com Angular, no MBA em Engenharia de Front-End com IA do Infnet.
 
-O projeto tem foco na separação de responsabilidades entre componentes e na organização da aplicação por áreas de negócio. A tela inicial apresenta uma visão geral com cartões selecionáveis e um catálogo de produtos com busca por nome.
+O projeto tem foco na separação de responsabilidades entre componentes e na organização da aplicação por áreas de negócio. A tela inicial apresenta uma visão geral com indicadores de clientes, produtos e pedidos, além de um catálogo de produtos com busca por nome.
 
 ## Etapas concluídas
 
@@ -10,6 +10,7 @@ O projeto tem foco na separação de responsabilidades entre componentes e na or
 - Etapa 2 — Componentes e Interatividade.
 - Etapa 3 — Arquitetura com Serviços e Módulos.
 - Etapa 4 — Formulários e Integração com API.
+- Etapa 5 — Estado e Reatividade.
 
 ## Tecnologias
 
@@ -52,12 +53,14 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 | `src/app/app.config.ts` | Definir a configuração da aplicação. |
 | `src/app/app.ts` e `src/app/app.html` | Compor a tela com o cabeçalho, a visão geral e o catálogo. |
 | `src/app/layout/cabecalho/` | Apresentar o nome do sistema no cabeçalho. |
-| `src/app/visao-geral/` | Compor os cartões e controlar a seleção da área. |
+| `src/app/visao-geral/` | Compor os indicadores, apresentar seus estados e controlar a seleção dos cartões. |
 | `src/app/visao-geral/visao-geral.module.ts` | Exportar a tela de visão geral para o componente raiz. |
 | `src/app/visao-geral/components/cartao-total/` | Exibir o nome e o total de uma área, sinalizar o estado de seleção e emitir o evento de clique. |
-| `src/app/visao-geral/services/totais-visao-geral.ts` | Fornecer os totais fictícios de clientes, produtos e pedidos. |
+| `src/app/visao-geral/services/areas-visao-geral.ts` | Definir quais áreas aparecem na visão geral. |
 | `src/app/produtos/components/lista-produtos/` | Exibir o catálogo, validar o campo de busca e apresentar os estados da consulta. |
 | `src/app/produtos/services/catalogo-produtos.ts` | Consultar e buscar produtos na DummyJSON com `HttpClient`. |
+| `src/app/produtos/services/estado-catalogo-produtos.ts` | Compartilhar a consulta inicial do catálogo e derivar o total de produtos. |
+| `src/app/clientes/services/catalogo-clientes.ts` | Consultar o total de usuários de demonstração da DummyJSON para o indicador de Clientes. |
 
 ## Recursos implementados
 
@@ -69,13 +72,13 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 
 ### Data binding e diretivas
 
-- Interpolação para exibir o título a partir de um `signal` e os valores da visão geral.
-- Bloco `@for` para percorrer a lista de totais.
-- Property binding para passar o nome, a quantidade e o estado de seleção a cada cartão.
+- Interpolação para exibir o título a partir de um `signal` e os valores dos indicadores.
+- Bloco `@for` para percorrer as áreas da visão geral e os produtos do catálogo.
+- Property binding para passar o nome, a quantidade e o estado de seleção aos cartões.
 
 ### Componentes e interatividade
 
-- Reuso do componente `CartaoTotal` para clientes, produtos e pedidos. O cartão recebe seus dados e o estado de seleção via `input()`.
+- Reuso do componente `CartaoTotal` para exibir indicadores com contagem disponível. O cartão recebe seus dados e o estado de seleção via `input()`.
 - Evento `selecionado` declarado com `output()` e emitido ao clicar no botão do cartão. A `VisaoGeral` guarda a área selecionada em um `signal`.
 - Bloco `@if` para exibir a mensagem com a área selecionada após o primeiro clique.
 - Estilização dinâmica com CSS e `aria-pressed`, que também comunica o estado de seleção a tecnologias assistivas.
@@ -83,7 +86,7 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 ### Arquitetura com serviços e módulos
 
 - Organização por funcionalidade, com as pastas `components/` e `services/` dentro de `visao-geral/`.
-- Injeção do serviço `TotaisVisaoGeral` com `inject()` e registro do provedor no escopo da `VisaoGeral`. O serviço fornece os totais e o componente controla a seleção.
+- Injeção do serviço `AreasVisaoGeral` com `inject()` e registro do provedor no escopo da `VisaoGeral`. O serviço define as áreas exibidas, e o componente controla a seleção.
 - O `VisaoGeralModule` importa e exporta o componente standalone `VisaoGeral`. O `App` usa a tela por meio do módulo, enquanto `CartaoTotal` é uma dependência interna da tela.
 
 ### Formulários e integração com API
@@ -94,28 +97,38 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 - Uso de `AsyncPipe` para consumir o fluxo no template e exibir os estados de carregamento, erro e busca sem resultados.
 - Tratamento de falhas dentro de cada consulta, permitindo uma nova tentativa ao alterar o termo.
 
+### Estado e reatividade
+
+- `EstadoCatalogoProdutos` usa `shareReplay` para compartilhar a consulta inicial sem filtro entre a lista de produtos e a visão geral.
+- `totalProdutos$` deriva o total do catálogo a partir da resposta compartilhada. Os resultados filtrados ficam na lista, e o indicador de Produtos continua mostrando o total do catálogo inteiro.
+- O indicador de Clientes usa o total de usuários de demonstração da DummyJSON.
+- A visão geral distingue carregamento, total disponível e total indisponível. Pedidos permanece visível com **Total indisponível** enquanto não há uma fonte de dados para essa área.
+
 ## Uso de Inteligência Artificial
 
 Usei o ChatGPT (Codex) como apoio para organizar componentes, entender recursos do Angular e analisar falhas nos testes.
 
-Na Etapa 3, revisei com o Codex a proposta inicial de colocar o serviço na raiz de `visao-geral/`. Adotei subpastas por responsabilidade dentro da funcionalidade para acomodar o crescimento previsto no enunciado. Mantive a seleção na tela e extraí a consulta dos totais para um serviço, preparando a evolução da fonte dos dados.
+Na Etapa 3, revisei com o Codex a proposta inicial de colocar o serviço na raiz de `visao-geral/`. Adotei subpastas por responsabilidade dentro da funcionalidade para acomodar o crescimento previsto no enunciado.
 
-Na Etapa 4, nos testes de `App` e `ListaProdutos`, substituí a consulta externa por uma resposta simulada para evitar dependência da rede.
+Na Etapa 4, substituí a consulta externa nos testes de `App` e `ListaProdutos` por uma resposta simulada para evitar dependência da rede.
+
+Na Etapa 5, na revisão do código, renomeei `TotaisVisaoGeral` para `AreasVisaoGeral`, pois o serviço passou a definir somente as áreas exibidas.
 
 ## Validação
 
-O build foi concluído com `npm run build`, com geração dos bundles de navegador e servidor e pré-renderização de uma rota. Os oito testes passaram com `npm test -- --watch=false`.
+O build foi concluído com `npm run build`, com geração dos bundles de navegador e servidor e pré-renderização de uma rota. Os 11 testes passaram com `npm test -- --watch=false`.
 
 | Cenário | Resultado |
 | --- | --- |
 | Carregamento da tela inicial | O cabeçalho e o título **Sistema de Pedidos** foram exibidos. |
-| Exibição da visão geral | Os três cartões exibiram os nomes e os totais de clientes, produtos e pedidos. |
-| Seleção dos cartões | Ao clicar em outro cartão, o destaque e a mensagem passaram a indicar a nova área selecionada. |
+| Exibição da visão geral | Clientes exibiu **208**, Produtos exibiu **194** e Pedidos apresentou **Total indisponível**. |
+| Seleção dos cartões | Ao alternar entre os cartões disponíveis, o destaque e a mensagem acompanharam a área selecionada. |
 | Carregamento inicial do catálogo | A tela exibiu 10 produtos e seus estoques. |
 | Termo com um caractere | A mensagem de validação apareceu e desapareceu ao digitar o segundo caractere ou limpar o campo. |
-| Busca por `mascara` | A lista exibiu um resultado. Ao limpar o campo, os primeiros 10 produtos voltaram. |
+| Busca por `mascara` | A lista exibiu um resultado, e o indicador de Produtos manteve o total de 194. Ao limpar o campo, os primeiros 10 produtos voltaram. |
 | Busca por `zzzzzz` | A tela exibiu a mensagem **Nenhum produto encontrado**. |
+| Compartilhamento da consulta inicial | O teste consumiu a resposta inicial e, após sua conclusão, leu o total de produtos. A consulta simulada foi executada uma única vez. |
 
 ## Limites atuais
 
-Os totais da visão geral continuam fictícios. A integração com a DummyJSON é de leitura e o catálogo exibe até 10 produtos por consulta.
+A DummyJSON fornece dados de demonstração para Clientes e Produtos. A integração é de leitura, e o catálogo exibe até 10 produtos por consulta. Pedidos ainda não possui uma fonte de dados.

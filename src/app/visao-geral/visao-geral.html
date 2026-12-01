@@ -1,11 +1,26 @@
 <section>
     <h2>Visão geral</h2>
+
+    @let indicadorProdutos = indicadorProdutos$ | async;
+    @let indicadorClientes = indicadorClientes$ | async;
+
     <ul>
-        @for (total of totais; track total.area) {
-        <li [ngStyle]="{ 'font-weight': total.quantidade === 0 ? 'bold' : 'normal' }">
-            <app-cartao-total [area]="total.area" [quantidade]="total.quantidade"
-                [ativo]="areaSelecionada() === total.area" (selecionado)="areaSelecionada.set(total.area)">
-            </app-cartao-total>
+        @for (item of areas; track item.area) {
+        @let indicador = item.area === 'Clientes'
+        ? indicadorClientes
+        : (item.area === 'Produtos' ? indicadorProdutos : null);
+
+        @let quantidade = indicador?.tipo === 'sucesso' ? indicador.total : null;
+
+        <li [ngStyle]="{ 'font-weight': quantidade === 0 ? 'bold' : 'normal' }">
+            @if (quantidade !== null) {
+            <app-cartao-total [area]="item.area" [quantidade]="quantidade" [ativo]="areaSelecionada() === item.area"
+                (selecionado)="areaSelecionada.set(item.area)"></app-cartao-total>
+            } @else if (item.area === 'Pedidos' || indicador?.tipo === 'indisponivel') {
+            <span>{{ item.area }} — Total indisponível</span>
+            } @else {
+            <span>{{ item.area }} — Carregando total…</span>
+            }
         </li>
         }
     </ul>

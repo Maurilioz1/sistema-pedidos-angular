@@ -2,6 +2,7 @@ import { AsyncPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CatalogoProdutos } from '../../services/catalogo-produtos';
+import { EstadoCatalogoProdutos } from '../../services/estado-catalogo-produtos';
 import { debounceTime, distinctUntilChanged, map, startWith, switchMap, catchError, of } from 'rxjs';
 
 @Component({
@@ -19,6 +20,7 @@ export class ListaProdutos {
   });
 
   private readonly catalogoProdutos = inject(CatalogoProdutos);
+  private readonly estadoCatalogoProdutos = inject(EstadoCatalogoProdutos);
 
   protected readonly catalogo$ = this.formularioBusca.controls.termo.valueChanges.pipe(
     map((termo) => termo.trim()),
@@ -30,7 +32,11 @@ export class ListaProdutos {
         return of({ tipo: 'termo-invalido' } as const);
       }
 
-      return this.catalogoProdutos.listarProdutos(termo).pipe(
+      const consulta$ = termo
+        ? this.catalogoProdutos.listarProdutos(termo)
+        : this.estadoCatalogoProdutos.catalogoInicial$;
+
+      return consulta$.pipe(
         map((catalogo) => ({ tipo: 'sucesso', catalogo }) as const),
         startWith({ tipo: 'carregando' } as const),
         catchError(() => of({ tipo: 'erro' } as const)),
