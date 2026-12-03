@@ -1,0 +1,27 @@
+<section>
+    <h2>Pedidos</h2>
+
+    <a routerLink="/pedidos/novo">Novo pedido</a>
+
+    @if (pedidos(); as pedidosSalvos) {
+    <ul>
+        @for (pedido of pedidosSalvos; track pedido.id) {
+        <li>
+            <details>
+                <summary>
+                    {{ pedido.nomeCliente }} — Total: {{ calcularTotalCentavos(pedido.itens) / 100 | number: '1.2-2' }}
+                </summary>
+
+                <ul>
+                    @for (item of pedido.itens; track item.produtoId) {
+                    <li>{{ item.nomeProduto }} — Quantidade: {{ item.quantidade }}</li>
+                    }
+                </ul>
+            </details>
+        </li>
+        }
+    </ul>
+    } @else {
+    <p>Os pedidos salvos ainda não estão disponíveis.</p>
+    }
+</section>

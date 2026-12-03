@@ -1,12 +1,13 @@
 import { AsyncPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { debounceTime, distinctUntilChanged, map, startWith, switchMap, catchError, of } from 'rxjs';
 import { CatalogoProdutos } from '../../services/catalogo-produtos';
 import { EstadoCatalogoProdutos } from '../../services/estado-catalogo-produtos';
-import { debounceTime, distinctUntilChanged, map, startWith, switchMap, catchError, of } from 'rxjs';
 
 @Component({
-  imports: [AsyncPipe, ReactiveFormsModule],
+  imports: [AsyncPipe, ReactiveFormsModule, RouterLink],
   selector: 'app-lista-produtos',
   styleUrl: './lista-produtos.css',
   templateUrl: './lista-produtos.html',

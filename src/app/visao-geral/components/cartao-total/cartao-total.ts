@@ -1,15 +1,14 @@
 import { Component, input, output } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-cartao-total',
   styleUrl: './cartao-total.css',
   templateUrl: './cartao-total.html',
 })
 export class CartaoTotal {
-  readonly ativo = input(false);
   readonly area = input.required<string>();
-  readonly quantidade = input.required<number>();
-
-  readonly selecionado = output<void>();
+  readonly rota = input.required<string>();
+  readonly resumo = input.required<number | string>();
 }

@@ -1,0 +1,68 @@
+<section>
+    <h2>Novo pedido</h2>
+
+    @if (opcoes$ | async; as opcoes) {
+    @if (opcoes.tipo === 'sucesso') {
+    <label for="cliente-pedido">Cliente</label>
+    <select id="cliente-pedido" [formControl]="clienteId">
+        <option [ngValue]="null">Selecione um cliente</option>
+        @for (cliente of opcoes.clientes; track cliente.id) {
+        <option [ngValue]="cliente.id">{{ cliente.firstName }} {{ cliente.lastName }}</option>
+        }
+    </select>
+
+    <fieldset [formGroup]="formularioItem">
+        <legend>Item do pedido</legend>
+
+        <label for="produto-pedido">Produto</label>
+        <select id="produto-pedido" formControlName="produtoId">
+            <option [ngValue]="null">Selecione um produto</option>
+            @for (produto of opcoes.produtos; track produto.id) {
+            <option [ngValue]="produto.id">{{ produto.title }}</option>
+            }
+        </select>
+
+        <label for="quantidade-pedido">Quantidade</label>
+        <input id="quantidade-pedido" type="number" min="1" step="1" formControlName="quantidade" />
+
+        <button type="button" (click)="adicionarItem(opcoes.produtos)">Adicionar item</button>
+    </fieldset>
+
+    @if (erroItem(); as mensagem) {
+    <p role="alert">{{ mensagem }}</p>
+    }
+
+    <h3>Resumo do pedido</h3>
+
+    @if (obterClienteSelecionado(opcoes.clientes); as cliente) {
+    <p>Cliente: {{ cliente.firstName }} {{ cliente.lastName }}</p>
+    } @else {
+    <p>Selecione um cliente para o pedido.</p>
+    }
+
+    <ul>
+        @for (item of itens(); track item.produtoId) {
+        <li>
+            {{ item.nomeProduto }} — Quantidade: {{ item.quantidade }}
+            <button type="button" (click)="removerItem(item.produtoId)">
+                Remover {{ item.nomeProduto }}
+            </button>
+        </li>
+        }
+    </ul>
+    <p><strong>Total do pedido:</strong> {{ totalCentavos() / 100 | number: '1.2-2' }}</p>
+
+    <button type="button" (click)="salvarPedido(opcoes.clientes)">
+        Salvar pedido
+    </button>
+
+    @if (erroPedido(); as mensagem) {
+    <p role="alert">{{ mensagem }}</p>
+    }
+    } @else {
+    <p role="alert">Não foi possível carregar as opções do pedido.</p>
+    }
+    } @else {
+    <p role="status">Carregando clientes e produtos…</p>
+    }
+</section>

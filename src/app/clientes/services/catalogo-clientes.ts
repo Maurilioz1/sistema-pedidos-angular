@@ -6,6 +6,18 @@ interface RespostaTotalClientes {
     total: number;
 }
 
+export interface ClienteDoCatalogo {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+}
+
+interface RespostaCatalogoClientes {
+    users: ClienteDoCatalogo[];
+    total: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CatalogoClientes {
     private readonly http = inject(HttpClient);
@@ -16,5 +28,11 @@ export class CatalogoClientes {
                 params: { limit: 1, select: 'id' },
             })
             .pipe(map((resposta) => resposta.total));
+    }
+
+    listarClientes() {
+        return this.http.get<RespostaCatalogoClientes>('https://dummyjson.com/users', {
+            params: { limit: 10, select: 'id,firstName,lastName,email' },
+        });
     }
 }

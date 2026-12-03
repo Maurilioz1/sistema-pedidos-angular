@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { VisaoGeral } from './visao-geral';
@@ -20,6 +21,7 @@ describe('VisaoGeral', () => {
           provide: CatalogoClientes,
           useValue: { consultarTotalClientes: () => of(208) },
         },
+        provideRouter([])
       ],
     }).compileComponents();
 

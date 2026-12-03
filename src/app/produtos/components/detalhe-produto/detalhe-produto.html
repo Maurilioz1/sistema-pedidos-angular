@@ -1,0 +1,17 @@
+<section>
+    <h2>Detalhes do produto</h2>
+    <a routerLink="/produtos">Voltar ao catálogo</a>
+
+    @if (detalhe$ | async; as detalhe) {
+    @if (detalhe.tipo === 'sucesso') {
+    <h3>{{ detalhe.produto.title }}</h3>
+    <p>Estoque: {{ detalhe.produto.stock }}</p>
+    } @else if (detalhe.tipo === 'carregando') {
+    <p role="status">Carregando produto…</p>
+    } @else if (detalhe.tipo === 'nao-encontrado') {
+    <p>Produto não encontrado.</p>
+    } @else {
+    <p role="alert">Não foi possível carregar o produto.</p>
+    }
+    }
+</section>

@@ -20,7 +20,10 @@
     <p>Exibindo {{ estado.catalogo.products.length }} de {{ estado.catalogo.total }} produtos.</p>
     <ul>
         @for (produto of estado.catalogo.products; track produto.id) {
-        <li>{{ produto.title }} — Estoque: {{ produto.stock }}</li>
+        <li>
+            <a [routerLink]="['/produtos', produto.id]">{{ produto.title }}</a>
+            — Estoque: {{ produto.stock }}
+        </li>
         }
     </ul>
     } @else {

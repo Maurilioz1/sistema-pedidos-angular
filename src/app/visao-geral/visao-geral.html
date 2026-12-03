@@ -5,27 +5,22 @@
     @let indicadorClientes = indicadorClientes$ | async;
 
     <ul>
-        @for (item of areas; track item.area) {
-        @let indicador = item.area === 'Clientes'
+        @for (item of areas; track item.id) {
+        @let indicador = item.id === 'clientes'
         ? indicadorClientes
-        : (item.area === 'Produtos' ? indicadorProdutos : null);
+        : (item.id === 'produtos' ? indicadorProdutos : null);
 
-        @let quantidade = indicador?.tipo === 'sucesso' ? indicador.total : null;
+        @let resumo = item.id === 'pedidos'
+        ? (totalPedidos() ?? 'Total indisponível')
+        : (indicador?.tipo === 'sucesso'
+        ? indicador.total
+        : (indicador?.tipo === 'indisponivel'
+        ? 'Total indisponível'
+        : 'Carregando total…'));
 
-        <li [ngStyle]="{ 'font-weight': quantidade === 0 ? 'bold' : 'normal' }">
-            @if (quantidade !== null) {
-            <app-cartao-total [area]="item.area" [quantidade]="quantidade" [ativo]="areaSelecionada() === item.area"
-                (selecionado)="areaSelecionada.set(item.area)"></app-cartao-total>
-            } @else if (item.area === 'Pedidos' || indicador?.tipo === 'indisponivel') {
-            <span>{{ item.area }} — Total indisponível</span>
-            } @else {
-            <span>{{ item.area }} — Carregando total…</span>
-            }
+        <li>
+            <app-cartao-total [area]="item.area" [rota]="item.rota" [resumo]="resumo"></app-cartao-total>
         </li>
         }
     </ul>
-
-    @if (areaSelecionada(); as area) {
-    <p>Área selecionada: {{ area }}</p>
-    }
 </section>

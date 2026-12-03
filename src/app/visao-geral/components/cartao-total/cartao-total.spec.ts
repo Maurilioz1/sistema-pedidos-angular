@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CartaoTotal } from './cartao-total';
 
@@ -8,11 +9,13 @@ describe('CartaoTotal', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CartaoTotal],
+      providers: [provideRouter([])]
     }).compileComponents();
 
     fixture = TestBed.createComponent(CartaoTotal);
     fixture.componentRef.setInput('area', 'Clientes');
-    fixture.componentRef.setInput('quantidade', 3);
+    fixture.componentRef.setInput('rota', '/clientes');
+    fixture.componentRef.setInput('resumo', 3);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

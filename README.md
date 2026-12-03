@@ -2,7 +2,7 @@
 
 Aplicação de gestão de clientes, produtos e pedidos desenvolvida como projeto acadêmico da disciplina Aplicações Corporativas com Angular, no MBA em Engenharia de Front-End com IA do Infnet.
 
-O projeto tem foco na separação de responsabilidades entre componentes e na organização da aplicação por áreas de negócio. A tela inicial apresenta uma visão geral com indicadores de clientes, produtos e pedidos, além de um catálogo de produtos com busca por nome.
+A Visão geral apresenta indicadores e dá acesso às três áreas. A aplicação consulta clientes e produtos de demonstração na DummyJSON e permite cadastrar e consultar pedidos salvos no navegador.
 
 ## Etapas concluídas
 
@@ -11,16 +11,17 @@ O projeto tem foco na separação de responsabilidades entre componentes e na or
 - Etapa 3 — Arquitetura com Serviços e Módulos.
 - Etapa 4 — Formulários e Integração com API.
 - Etapa 5 — Estado e Reatividade.
+- Etapa 6 — Roteamento e Navegação.
 
 ## Tecnologias
 
-- Angular e Angular CLI
-- TypeScript
-- CSS
+- Angular, Angular CLI, Angular Router e Angular SSR
+- TypeScript e CSS
 - RxJS
 - Node.js 26 e npm
 - Vitest
 - DummyJSON
+- `localStorage` para persistência dos pedidos
 
 ## Como executar
 
@@ -42,93 +43,115 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 
 | Comando | Finalidade |
 | --- | --- |
-| `npm run build` | Compilar a aplicação e gerar os arquivos de navegador e servidor em `dist`. |
+| `npm run build` | Compilar a aplicação, gerar os bundles de navegador e servidor e pré-renderizar as rotas estáticas. |
 | `npm test -- --watch=false` | Executar a suíte de testes uma vez e encerrar. |
 
 ## Organização
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `src/main.ts` | Inicializar a aplicação com o componente raiz e sua configuração. |
-| `src/app/app.config.ts` | Definir a configuração da aplicação. |
-| `src/app/app.ts` e `src/app/app.html` | Compor a tela com o cabeçalho, a visão geral e o catálogo. |
-| `src/app/layout/cabecalho/` | Apresentar o nome do sistema no cabeçalho. |
-| `src/app/visao-geral/` | Compor os indicadores, apresentar seus estados e controlar a seleção dos cartões. |
-| `src/app/visao-geral/visao-geral.module.ts` | Exportar a tela de visão geral para o componente raiz. |
-| `src/app/visao-geral/components/cartao-total/` | Exibir o nome e o total de uma área, sinalizar o estado de seleção e emitir o evento de clique. |
-| `src/app/visao-geral/services/areas-visao-geral.ts` | Definir quais áreas aparecem na visão geral. |
-| `src/app/produtos/components/lista-produtos/` | Exibir o catálogo, validar o campo de busca e apresentar os estados da consulta. |
-| `src/app/produtos/services/catalogo-produtos.ts` | Consultar e buscar produtos na DummyJSON com `HttpClient`. |
-| `src/app/produtos/services/estado-catalogo-produtos.ts` | Compartilhar a consulta inicial do catálogo e derivar o total de produtos. |
-| `src/app/clientes/services/catalogo-clientes.ts` | Consultar o total de usuários de demonstração da DummyJSON para o indicador de Clientes. |
+| `src/main.ts` | Inicializar a aplicação com `bootstrapApplication`. |
+| `src/app/app.config.ts` | Configurar a aplicação, incluindo o Router. |
+| `src/app/app.ts` e `src/app/app.html` | Compor o layout principal e exibir a rota ativa por meio de `RouterOutlet`. |
+| `src/app/app.routes.ts` | Registrar a página inicial, as entradas das áreas e a rota coringa. |
+| `src/app/app.routes.server.ts` | Definir os modos de renderização e o status HTTP da rota coringa. |
+| `src/app/layout/` | Reunir o cabeçalho e a página para endereços desconhecidos. |
+| `src/app/visao-geral/` | Compor a página inicial e apresentar os indicadores. O `VisaoGeralModule` exporta o componente do painel. |
+| `src/app/visao-geral/components/cartao-total/` | Mostrar o resumo de uma área e oferecer um link para ela. |
+| `src/app/visao-geral/services/areas-visao-geral.ts` | Definir os identificadores, rótulos e destinos dos cartões. |
+| `src/app/clientes/clientes.routes.ts` | Definir a rota da lista de clientes. |
+| `src/app/clientes/components/lista-clientes/` | Exibir nomes e e-mails de clientes de demonstração e os estados da consulta. |
+| `src/app/clientes/services/catalogo-clientes.ts` | Consultar a lista e o total de usuários da DummyJSON. |
+| `src/app/produtos/produtos.routes.ts` | Definir as rotas do catálogo e dos detalhes. |
+| `src/app/produtos/components/lista-produtos/` | Exibir o catálogo, validar a busca e oferecer links para os detalhes. |
+| `src/app/produtos/components/detalhe-produto/` | Ler o ID da rota, consultar o produto e apresentar o resultado. |
+| `src/app/produtos/guards/id-produto-valido.guard.ts` | Validar o formato do ID e redirecionar IDs inválidos ao catálogo. |
+| `src/app/produtos/services/catalogo-produtos.ts` | Listar, buscar e consultar produtos por ID com `HttpClient`. |
+| `src/app/produtos/services/estado-catalogo-produtos.ts` | Compartilhar a consulta inicial e derivar o total de produtos. |
+| `src/app/pedidos/pedidos.routes.ts` | Definir as rotas da lista e do cadastro de pedidos. |
+| `src/app/pedidos/components/pagina-pedidos/` | Exibir os pedidos salvos, com o cliente, o total e os itens de cada registro. |
+| `src/app/pedidos/components/novo-pedido/` | Selecionar o cliente, montar o pedido, validar os itens e solicitar a gravação. |
+| `src/app/pedidos/models/pedido.ts` | Definir os tipos de pedido e item e calcular o total em centavos. |
+| `src/app/pedidos/services/registro-pedidos.ts` | Ler e salvar pedidos no navegador e disponibilizar a lista por meio de um signal. |
 
 ## Recursos implementados
 
-### Configuração e componentes iniciais
+### Configuração, componentes e interatividade
 
-- Projeto criado com Angular CLI via `npx`.
-- Inicialização com `bootstrapApplication` e componentes standalone.
-- Cabeçalho e visão geral em componentes com responsabilidades próprias.
-
-### Data binding e diretivas
-
-- Interpolação para exibir o título a partir de um `signal` e os valores dos indicadores.
-- Bloco `@for` para percorrer as áreas da visão geral e os produtos do catálogo.
-- Property binding para passar o nome, a quantidade e o estado de seleção aos cartões.
-
-### Componentes e interatividade
-
-- Reuso do componente `CartaoTotal` para exibir indicadores com contagem disponível. O cartão recebe seus dados e o estado de seleção via `input()`.
-- Evento `selecionado` declarado com `output()` e emitido ao clicar no botão do cartão. A `VisaoGeral` guarda a área selecionada em um `signal`.
-- Bloco `@if` para exibir a mensagem com a área selecionada após o primeiro clique.
-- Estilização dinâmica com CSS e `aria-pressed`, que também comunica o estado de seleção a tecnologias assistivas.
+- Projeto criado com Angular CLI via `npx`, com inicialização standalone.
+- Interpolação, property binding, `@for` para listas e `@if` para estados de interface.
+- Reuso de `CartaoTotal` para Clientes, Produtos e Pedidos. A seleção de cartões da Etapa 2 evoluiu para navegação por links na Etapa 6.
 
 ### Arquitetura com serviços e módulos
 
-- Organização por funcionalidade, com as pastas `components/` e `services/` dentro de `visao-geral/`.
-- Injeção do serviço `AreasVisaoGeral` com `inject()` e registro do provedor no escopo da `VisaoGeral`. O serviço define as áreas exibidas, e o componente controla a seleção.
-- O `VisaoGeralModule` importa e exporta o componente standalone `VisaoGeral`. O `App` usa a tela por meio do módulo, enquanto `CartaoTotal` é uma dependência interna da tela.
+- Organização por funcionalidade, com componentes, serviços e rotas agrupados nas áreas correspondentes.
+- Injeção de dependência com `inject()`. Os serviços de catálogo consultam a API, e `RegistroPedidos` cuida da persistência dos pedidos.
+- O `VisaoGeralModule` importa e exporta o componente standalone `VisaoGeral`, usado pela página inicial.
 
 ### Formulários e integração com API
 
-- Catálogo integrado à DummyJSON com `HttpClient`. A consulta inicial exibe os primeiros 10 produtos e seus estoques.
-- Formulário reativo com validação de comprimento mínimo. Um campo vazio retorna à consulta inicial e um termo com apenas um caractere não dispara a busca.
-- Fluxo com RxJS que aguarda 300 ms após a digitação, evita consultas consecutivas com o mesmo termo e cancela a inscrição na consulta anterior quando um novo termo chega.
-- Uso de `AsyncPipe` para consumir o fluxo no template e exibir os estados de carregamento, erro e busca sem resultados.
-- Tratamento de falhas dentro de cada consulta, permitindo uma nova tentativa ao alterar o termo.
+- Catálogo integrado à DummyJSON com `HttpClient`, com consulta inicial, busca por nome e detalhe por ID.
+- Busca reativa com espera de 300 ms após a digitação. O campo vazio retorna à consulta inicial, e um termo de um caractere não dispara a busca.
+- `AsyncPipe` para consumir as consultas. A interface apresenta estados de carregamento, erro e ausência de resultados.
+- Lista de clientes de demonstração com nome e e-mail.
 
 ### Estado e reatividade
 
-- `EstadoCatalogoProdutos` usa `shareReplay` para compartilhar a consulta inicial sem filtro entre a lista de produtos e a visão geral.
-- `totalProdutos$` deriva o total do catálogo a partir da resposta compartilhada. Os resultados filtrados ficam na lista, e o indicador de Produtos continua mostrando o total do catálogo inteiro.
-- O indicador de Clientes usa o total de usuários de demonstração da DummyJSON.
-- A visão geral distingue carregamento, total disponível e total indisponível. Pedidos permanece visível com **Total indisponível** enquanto não há uma fonte de dados para essa área.
+- `EstadoCatalogoProdutos` usa `shareReplay` para compartilhar a consulta inicial sem filtro. O indicador Produtos mantém o total do catálogo enquanto o filtro altera a lista.
+- O indicador Clientes usa o total de usuários de demonstração.
+- A lista e o indicador de Pedidos leem o mesmo signal. A contagem só mostra zero depois de confirmar que o armazenamento local está vazio.
+
+### Roteamento e navegação
+
+| Rota | Tela | Renderização |
+| --- | --- | --- |
+| `/` | Visão geral | Pré-renderizada |
+| `/clientes` | Lista de clientes | Pré-renderizada |
+| `/produtos` | Catálogo com busca | Pré-renderizada |
+| `/produtos/:id` | Detalhes do produto | Renderizada no servidor sob demanda em acessos diretos |
+| `/pedidos` | Lista de pedidos salvos | Pré-renderizada, com leitura dos pedidos no navegador |
+| `/pedidos/novo` | Cadastro de pedido | Pré-renderizada |
+| `**` | Página não encontrada | Renderizada no servidor com HTTP `404` em acessos diretos |
+
+- `loadChildren` carrega as configurações de rota das três áreas sob demanda. `loadComponent` carrega as telas correspondentes.
+- O guard `idProdutoValidoGuard` valida o formato do ID de produto e redireciona IDs inválidos ao catálogo. Para um ID válido que a API não encontra, a tela exibe **Produto não encontrado**.
+- Os cartões abrem suas áreas, o catálogo oferece acesso aos detalhes e o cabeçalho permite voltar à Visão geral.
+
+### Cadastro e consulta de pedidos
+
+- A partir de `/pedidos`, o link **Novo pedido** abre o formulário com as opções de clientes e produtos.
+- Cada pedido tem um cliente. A seleção fica bloqueada enquanto houver itens e é liberada quando todos forem removidos.
+- O formulário aceita quantidades inteiras positivas. Ao adicionar o mesmo produto novamente, soma as quantidades e verifica o limite de estoque informado pelo catálogo.
+- O pedido guarda os nomes e os preços usados no cadastro. O total é calculado em centavos e atualizado ao adicionar ou remover itens.
+- Após gravar no `localStorage`, a aplicação volta à lista e atualiza o indicador. Cada pedido pode ser expandido para consultar seus itens.
 
 ## Uso de Inteligência Artificial
 
 Usei o ChatGPT (Codex) como apoio para organizar componentes, entender recursos do Angular e analisar falhas nos testes.
 
-Na Etapa 3, revisei com o Codex a proposta inicial de colocar o serviço na raiz de `visao-geral/`. Adotei subpastas por responsabilidade dentro da funcionalidade para acomodar o crescimento previsto no enunciado.
+Nas Etapas 3 a 5, revisei a organização por funcionalidade, substituí consultas externas por respostas simuladas nos testes de componentes e compartilhei a consulta inicial de Produtos para preservar o significado do indicador durante a busca.
 
-Na Etapa 4, substituí a consulta externa nos testes de `App` e `ListaProdutos` por uma resposta simulada para evitar dependência da rede.
-
-Na Etapa 5, na revisão do código, renomeei `TotaisVisaoGeral` para `AreasVisaoGeral`, pois o serviço passou a definir somente as áreas exibidas.
+Na Etapa 6, revisei a configuração inicial de rotas e apliquei o mesmo padrão de carregamento por área a Clientes, Produtos e Pedidos. Usei `RouterTestingHarness` para verificar a passagem do ID da rota ao serviço com dados simulados. No cadastro de pedidos, revisei o comportamento do seletor de cliente após observar que trocar a seleção mudava o nome associado ao resumo já montado. Bloqueei a seleção enquanto houver itens e permiti removê-los para trocar de cliente.
 
 ## Validação
 
-O build foi concluído com `npm run build`, com geração dos bundles de navegador e servidor e pré-renderização de uma rota. Os 11 testes passaram com `npm test -- --watch=false`.
+O `npm run build` pré-renderizou cinco rotas e gerou bundles sob demanda, incluindo o de `NovoPedido`. Os 17 testes passaram com `npm test -- --watch=false`.
 
 | Cenário | Resultado |
 | --- | --- |
-| Carregamento da tela inicial | O cabeçalho e o título **Sistema de Pedidos** foram exibidos. |
-| Exibição da visão geral | Clientes exibiu **208**, Produtos exibiu **194** e Pedidos apresentou **Total indisponível**. |
-| Seleção dos cartões | Ao alternar entre os cartões disponíveis, o destaque e a mensagem acompanharam a área selecionada. |
-| Carregamento inicial do catálogo | A tela exibiu 10 produtos e seus estoques. |
-| Termo com um caractere | A mensagem de validação apareceu e desapareceu ao digitar o segundo caractere ou limpar o campo. |
-| Busca por `mascara` | A lista exibiu um resultado, e o indicador de Produtos manteve o total de 194. Ao limpar o campo, os primeiros 10 produtos voltaram. |
-| Busca por `zzzzzz` | A tela exibiu a mensagem **Nenhum produto encontrado**. |
-| Compartilhamento da consulta inicial | O teste consumiu a resposta inicial e, após sua conclusão, leu o total de produtos. A consulta simulada foi executada uma única vez. |
+| Busca no catálogo | `mascara` exibiu um resultado, enquanto o indicador Produtos manteve o total de 194. Limpar o campo restaurou os primeiros 10 produtos. |
+| Busca sem resultados | `zzzzzz` exibiu **Nenhum produto encontrado**. |
+| Consulta compartilhada de Produtos | A consulta simulada foi executada uma vez para obter a resposta inicial e reutilizá-la no indicador. |
+| Navegação pelos cartões | Clientes, Produtos e Pedidos abriram suas respectivas páginas. |
+| Lista de clientes | A tela exibiu 10 clientes com nome e e-mail. |
+| Detalhes de um produto | Produtos diferentes abriram seus detalhes correspondentes. O teste automatizado confirmou a leitura do ID e a exibição dos dados simulados. |
+| ID inválido | `/produtos/abc` redirecionou para `/produtos`. |
+| Produto inexistente | `/produtos/999999` exibiu **Produto não encontrado**. |
+| Endereço desconhecido | A página de erro foi exibida, e a requisição direta com `curl` retornou HTTP `404`. |
+| Montagem do pedido | Adicionar o mesmo produto somou as quantidades. Exceder o estoque exibiu uma mensagem e preservou os itens. Adicionar e remover itens atualizou o total. |
+| Pedidos para clientes diferentes | A lista mostrou dois registros separados. Ao expandir cada registro, foram exibidos o cliente, o total e os itens do pedido correspondente. |
+| Persistência e indicador | O pedido continuou na lista após recarregar a página, e a Visão geral mostrou a contagem atualizada. |
 
 ## Limites atuais
 
-A DummyJSON fornece dados de demonstração para Clientes e Produtos. A integração é de leitura, e o catálogo exibe até 10 produtos por consulta. Pedidos ainda não possui uma fonte de dados.
+A DummyJSON fornece dados de demonstração, e cada consulta de lista exibe até 10 registros. Os pedidos ficam no navegador em que foram criados, sem sincronização entre dispositivos. A validação de quantidade usa o estoque retornado pelo catálogo e não atualiza o estoque da DummyJSON. O guard de detalhes valida o formato do ID da rota.

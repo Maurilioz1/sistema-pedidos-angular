@@ -4,9 +4,9 @@ import { Service } from '@angular/core';
 export class AreasVisaoGeral {
     listarAreas() {
         return [
-            { area: 'Clientes' },
-            { area: 'Produtos' },
-            { area: 'Pedidos' },
+            { id: 'clientes', area: 'Clientes', rota: '/clientes' },
+            { id: 'produtos', area: 'Produtos', rota: '/produtos' },
+            { id: 'pedidos', area: 'Pedidos', rota: '/pedidos' },
         ] as const;
     }
 }

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
-interface ProdutoDoCatalogo {
+export interface ProdutoDoCatalogo {
     id: number;
     title: string;
     price: number;
@@ -30,5 +30,9 @@ export class CatalogoProdutos {
         }
 
         return this.http.get<RespostaCatalogoProdutos>(url, { params });
+    }
+
+    consultarProduto(id: number) {
+        return this.http.get<ProdutoDoCatalogo>(`https://dummyjson.com/products/${id}`);
     }
 }
