@@ -1,6 +1,8 @@
 import { AsyncPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Component, inject } from '@angular/core';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, map, startWith, switchMap, catchError, of } from 'rxjs';
 import { EstoqueProdutos } from '../../services/estoque-produtos';
@@ -8,7 +10,7 @@ import { CatalogoProdutos } from '../../services/catalogo-produtos';
 import { EstadoCatalogoProdutos } from '../../services/estado-catalogo-produtos';
 
 @Component({
-  imports: [AsyncPipe, ReactiveFormsModule, RouterLink],
+  imports: [AsyncPipe, ReactiveFormsModule, RouterLink, MatFormFieldModule, MatInputModule],
   selector: 'app-lista-produtos',
   styleUrl: './lista-produtos.css',
   templateUrl: './lista-produtos.html',

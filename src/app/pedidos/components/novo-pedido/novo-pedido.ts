@@ -1,11 +1,15 @@
 import { Router } from '@angular/router';
-import { AsyncPipe, DecimalPipe } from '@angular/common';
+import { AsyncPipe } from '@angular/common';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { Component, inject, signal, computed } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import type { ItemPedido } from '../../models/pedido';
 import { calcularTotalCentavos } from '../../models/pedido';
 import { RegistroPedidos } from '../../services/registro-pedidos';
+import { formatarValorPedido } from '../../utils/formatar-valor-pedido';
 import { CatalogoClientes } from '../../../clientes/services/catalogo-clientes';
 import type { ClienteDoCatalogo } from '../../../clientes/services/catalogo-clientes';
 import { EstoqueProdutos } from '../../../produtos/services/estoque-produtos';
@@ -13,7 +17,7 @@ import type { ProdutoDoCatalogo } from '../../../produtos/services/catalogo-prod
 import { EstadoCatalogoProdutos } from '../../../produtos/services/estado-catalogo-produtos';
 
 @Component({
-  imports: [AsyncPipe, ReactiveFormsModule, DecimalPipe],
+  imports: [AsyncPipe, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule],
   selector: 'app-novo-pedido',
   styleUrl: './novo-pedido.css',
   templateUrl: './novo-pedido.html',
@@ -21,6 +25,7 @@ import { EstadoCatalogoProdutos } from '../../../produtos/services/estado-catalo
 export class NovoPedido {
   private readonly router = inject(Router);
   private readonly registroPedidos = inject(RegistroPedidos);
+  protected readonly formatarValorPedido = formatarValorPedido;
   private readonly catalogoClientes = inject(CatalogoClientes);
   private readonly estadoCatalogoProdutos = inject(EstadoCatalogoProdutos);
 

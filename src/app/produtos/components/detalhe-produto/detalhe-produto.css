@@ -1,0 +1,18 @@
+.cartao-detalhe {
+  max-width: 36rem;
+  margin-block-start: 1rem;
+  background-color: var(--mat-sys-surface-container);
+  overflow-wrap: anywhere;
+}
+
+.cartao-detalhe h3 {
+  margin: 0 0 0.5rem;
+}
+
+.cartao-detalhe p {
+  margin: 0;
+}
+
+.cartao-detalhe strong {
+  color: var(--mat-sys-primary);
+}

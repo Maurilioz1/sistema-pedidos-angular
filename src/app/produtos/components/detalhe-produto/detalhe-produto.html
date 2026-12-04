@@ -1,18 +1,25 @@
 <section>
     <h2>Detalhes do produto</h2>
-    <a routerLink="/produtos">Voltar ao catálogo</a>
+    <a mat-stroked-button routerLink="/produtos">Voltar ao catálogo</a>
 
     @if (detalhe$ | async; as detalhe) {
-    @if (detalhe.tipo === 'sucesso') {
-    <h3>{{ detalhe.produto.title }}</h3>
-    @let saldo = estoqueProdutos.consultarSaldo(detalhe.produto.id, detalhe.produto.stock);
-    <p>Estoque disponível: {{ saldo ?? 'Indisponível' }}</p>
-    } @else if (detalhe.tipo === 'carregando') {
-    <p role="status">Carregando produto…</p>
-    } @else if (detalhe.tipo === 'nao-encontrado') {
-    <p>Produto não encontrado.</p>
-    } @else {
-    <p role="alert">Não foi possível carregar o produto.</p>
-    }
+        @if (detalhe.tipo === 'sucesso') {
+            @let saldo = estoqueProdutos.consultarSaldo(detalhe.produto.id, detalhe.produto.stock);
+
+            <mat-card class="cartao-detalhe" appearance="outlined">
+                <mat-card-content>
+                    <h3>{{ detalhe.produto.title }}</h3>
+                    <p>
+                        Estoque disponível: <strong>{{ saldo ?? 'Indisponível' }}</strong>
+                    </p>
+                </mat-card-content>
+            </mat-card>
+        } @else if (detalhe.tipo === 'carregando') {
+            <p role="status">Carregando produto…</p>
+        } @else if (detalhe.tipo === 'nao-encontrado') {
+            <p>Produto não encontrado.</p>
+        } @else {
+            <p role="alert">Não foi possível carregar o produto.</p>
+        }
     }
 </section>

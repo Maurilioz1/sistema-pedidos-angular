@@ -1,3 +1,19 @@
 <header>
-    <a routerLink="/"><strong>Sistema de Pedidos</strong></a>
+    <mat-toolbar class="barra-principal">
+        <div class="barra-conteudo">
+            <a class="marca" routerLink="/">Sistema de Pedidos</a>
+
+            <nav aria-label="Navegação principal">
+                <a routerLink="/clientes" routerLinkActive="ativo" ariaCurrentWhenActive="location">
+                    Clientes
+                </a>
+                <a routerLink="/produtos" routerLinkActive="ativo" ariaCurrentWhenActive="location">
+                    Produtos
+                </a>
+                <a routerLink="/pedidos" routerLinkActive="ativo" ariaCurrentWhenActive="location">
+                    Pedidos
+                </a>
+            </nav>
+        </div>
+    </mat-toolbar>
 </header>

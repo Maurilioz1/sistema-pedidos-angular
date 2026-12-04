@@ -1,0 +1,50 @@
+.barra-principal {
+  height: auto;
+  padding: 0;
+  background-color: var(--mat-sys-surface-container);
+  border-block-end: 1px solid var(--mat-sys-outline-variant);
+}
+
+.barra-conteudo {
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 0.75rem clamp(1rem, 3vw, 2rem);
+}
+
+.marca {
+  color: var(--mat-sys-on-surface);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+nav a {
+  padding: 0.625rem 0.75rem;
+  border-radius: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+  text-decoration: none;
+}
+
+nav a:hover,
+nav a.ativo {
+  color: var(--mat-sys-on-primary-container);
+  background-color: var(--mat-sys-primary-container);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}

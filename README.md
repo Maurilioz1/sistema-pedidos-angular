@@ -12,11 +12,13 @@ A Visão geral apresenta indicadores e dá acesso às três áreas. A aplicaçã
 - Etapa 4 — Formulários e Integração com API.
 - Etapa 5 — Estado e Reatividade.
 - Etapa 6 — Roteamento e Navegação.
+- Etapa 7 — Interface e Responsividade.
 
 ## Tecnologias
 
 - Angular, Angular CLI, Angular Router e Angular SSR
-- TypeScript e CSS
+- Angular Material
+- TypeScript, CSS e Sass
 - RxJS
 - Node.js 26 e npm
 - Vitest
@@ -25,13 +27,13 @@ A Visão geral apresenta indicadores e dá acesso às três áreas. A aplicaçã
 
 ## Como executar
 
-Na raiz do projeto, instale as dependências:
+Na raiz do projeto, instale as dependências com:
 
 ```bash
 npm ci
 ```
 
-Inicie o servidor de desenvolvimento:
+Inicie o servidor de desenvolvimento com:
 
 ```bash
 npm start
@@ -41,39 +43,43 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 
 ## Outros comandos
 
-| Comando | Finalidade |
-| --- | --- |
-| `npm run build` | Compilar a aplicação, gerar os bundles de navegador e servidor e pré-renderizar as rotas estáticas. |
-| `npm test -- --watch=false` | Executar a suíte de testes uma vez e encerrar. |
+| Comando                     | Finalidade                                                                                          |
+| --------------------------- | --------------------------------------------------------------------------------------------------- |
+| `npm run build`             | Compilar a aplicação, gerar os bundles de navegador e servidor e pré-renderizar as rotas estáticas. |
+| `npm test -- --watch=false` | Executar a suíte de testes uma vez e encerrar.                                                      |
 
 ## Organização
 
-| Caminho | Responsabilidade |
-| --- | --- |
-| `src/main.ts` | Inicializar a aplicação com `bootstrapApplication`. |
-| `src/app/app.config.ts` | Configurar a aplicação, incluindo o Router. |
-| `src/app/app.ts` e `src/app/app.html` | Compor o layout principal e exibir a rota ativa por meio de `RouterOutlet`. |
-| `src/app/app.routes.ts` | Registrar a página inicial, as entradas das áreas e a rota coringa. |
-| `src/app/app.routes.server.ts` | Definir os modos de renderização e o status HTTP da rota coringa. |
-| `src/app/layout/` | Reunir o cabeçalho e a página para endereços desconhecidos. |
-| `src/app/visao-geral/` | Compor a página inicial e apresentar os indicadores. O `VisaoGeralModule` exporta o componente do painel. |
-| `src/app/visao-geral/components/cartao-total/` | Mostrar o resumo de uma área e oferecer um link para ela. |
-| `src/app/visao-geral/services/areas-visao-geral.ts` | Definir os identificadores, rótulos e destinos dos cartões. |
-| `src/app/clientes/clientes.routes.ts` | Definir a rota da lista de clientes. |
-| `src/app/clientes/components/lista-clientes/` | Exibir nomes e e-mails de clientes de demonstração e os estados da consulta. |
-| `src/app/clientes/services/catalogo-clientes.ts` | Consultar a lista e o total de usuários da DummyJSON. |
-| `src/app/produtos/produtos.routes.ts` | Definir as rotas do catálogo e dos detalhes. |
-| `src/app/produtos/components/lista-produtos/` | Exibir o catálogo e o estoque disponível, validar a busca e oferecer links para os detalhes. |
-| `src/app/produtos/components/detalhe-produto/` | Ler o ID da rota, consultar o produto e apresentar os detalhes com o estoque disponível. |
-| `src/app/produtos/guards/id-produto-valido.guard.ts` | Validar o formato do ID e redirecionar IDs inválidos ao catálogo. |
-| `src/app/produtos/services/catalogo-produtos.ts` | Listar, buscar e consultar produtos por ID com `HttpClient`. |
-| `src/app/produtos/services/estado-catalogo-produtos.ts` | Compartilhar a consulta inicial e derivar o total de produtos. |
-| `src/app/produtos/services/estoque-produtos.ts` | Calcular o estoque disponível a partir do estoque do catálogo e das unidades em pedidos salvos. |
-| `src/app/pedidos/pedidos.routes.ts` | Definir as rotas da lista e do cadastro de pedidos. |
-| `src/app/pedidos/components/pagina-pedidos/` | Exibir os pedidos salvos, com o cliente, o total e os itens de cada registro. |
-| `src/app/pedidos/components/novo-pedido/` | Selecionar o cliente, montar o pedido, validar as quantidades e solicitar a gravação. |
-| `src/app/pedidos/models/pedido.ts` | Definir os tipos de pedido e item e calcular o total em centavos. |
-| `src/app/pedidos/services/registro-pedidos.ts` | Ler e salvar pedidos no navegador, disponibilizar a lista por meio de um signal e somar as unidades registradas por produto. |
+| Caminho                                                 | Responsabilidade                                                                                                             |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `src/main.ts`                                           | Inicializar a aplicação com `bootstrapApplication`.                                                                          |
+| `src/material-theme.scss`                               | Configurar o tema escuro do Angular Material com teal como cor principal.                                                    |
+| `src/styles.css`                                        | Reunir estilos globais, incluindo o padrão compartilhado pelas listas.                                                       |
+| `src/app/app.config.ts`                                 | Configurar a aplicação, incluindo o Router.                                                                                  |
+| `src/app/app.ts` e `src/app/app.html`                   | Compor o layout principal, exibir a faixa de apresentação e renderizar a rota ativa por meio de `RouterOutlet`.              |
+| `src/app/app.css`                                       | Definir a largura, os espaçamentos do layout principal e o estilo da faixa de apresentação.                                  |
+| `src/app/app.routes.ts`                                 | Registrar a página inicial, as entradas das áreas e a rota coringa.                                                          |
+| `src/app/app.routes.server.ts`                          | Definir os modos de renderização e o status HTTP da rota coringa.                                                            |
+| `src/app/layout/`                                       | Reunir o cabeçalho e a página para endereços desconhecidos.                                                                  |
+| `src/app/visao-geral/`                                  | Compor a página inicial e apresentar os indicadores. O `VisaoGeralModule` exporta o componente do painel.                    |
+| `src/app/visao-geral/components/cartao-total/`          | Mostrar o resumo de uma área e oferecer um link para ela.                                                                    |
+| `src/app/visao-geral/services/areas-visao-geral.ts`     | Definir os identificadores, rótulos e destinos dos cartões.                                                                  |
+| `src/app/clientes/clientes.routes.ts`                   | Definir a rota da lista de clientes.                                                                                         |
+| `src/app/clientes/components/lista-clientes/`           | Exibir nomes e e-mails de clientes de demonstração e os estados da consulta.                                                 |
+| `src/app/clientes/services/catalogo-clientes.ts`        | Consultar a lista e o total de usuários da DummyJSON.                                                                        |
+| `src/app/produtos/produtos.routes.ts`                   | Definir as rotas do catálogo e dos detalhes.                                                                                 |
+| `src/app/produtos/components/lista-produtos/`           | Exibir o catálogo e o estoque disponível, validar a busca e oferecer links para os detalhes.                                 |
+| `src/app/produtos/components/detalhe-produto/`          | Ler o ID da rota, consultar o produto e apresentar os detalhes com o estoque disponível.                                     |
+| `src/app/produtos/guards/id-produto-valido.guard.ts`    | Validar o formato do ID e redirecionar IDs inválidos ao catálogo.                                                            |
+| `src/app/produtos/services/catalogo-produtos.ts`        | Listar, buscar e consultar produtos por ID com `HttpClient`.                                                                 |
+| `src/app/produtos/services/estado-catalogo-produtos.ts` | Compartilhar a consulta inicial e derivar o total de produtos.                                                               |
+| `src/app/produtos/services/estoque-produtos.ts`         | Calcular o estoque disponível a partir do estoque do catálogo e das unidades em pedidos salvos.                              |
+| `src/app/pedidos/pedidos.routes.ts`                     | Definir as rotas da lista e do cadastro de pedidos.                                                                          |
+| `src/app/pedidos/components/pagina-pedidos/`            | Exibir os pedidos salvos, com o cliente, o total e os itens de cada registro.                                                |
+| `src/app/pedidos/components/novo-pedido/`               | Selecionar o cliente, montar o pedido, validar as quantidades e solicitar a gravação.                                        |
+| `src/app/pedidos/models/pedido.ts`                      | Definir os tipos de pedido e item e calcular o total em centavos.                                                            |
+| `src/app/pedidos/services/registro-pedidos.ts`          | Ler e salvar pedidos no navegador, disponibilizar a lista por meio de um signal e somar as unidades registradas por produto. |
+| `src/app/pedidos/utils/formatar-valor-pedido.ts`        | Compartilhar a formatação dos valores de pedidos em reais.                                                                   |
 
 ## Recursos implementados
 
@@ -92,7 +98,7 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 ### Formulários e integração com API
 
 - Catálogo integrado à DummyJSON com `HttpClient`, com consulta inicial, busca por nome e detalhe por ID.
-- Busca reativa com espera de 300 ms após a digitação. O campo vazio retorna à consulta inicial, e um termo de um caractere não dispara a busca.
+- Busca reativa com espera de 300 ms após a digitação. O campo vazio retorna à consulta inicial, e a busca requer pelo menos dois caracteres.
 - `AsyncPipe` para consumir as consultas. A interface apresenta estados de carregamento, erro e ausência de resultados.
 - Lista de clientes de demonstração com nome e e-mail.
 
@@ -105,15 +111,15 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 
 ### Roteamento e navegação
 
-| Rota | Tela | Renderização |
-| --- | --- | --- |
-| `/` | Visão geral | Pré-renderizada |
-| `/clientes` | Lista de clientes | Pré-renderizada |
-| `/produtos` | Catálogo com busca | Pré-renderizada |
-| `/produtos/:id` | Detalhes do produto | Renderizada no servidor sob demanda em acessos diretos |
-| `/pedidos` | Lista de pedidos salvos | Pré-renderizada, com leitura dos pedidos no navegador |
-| `/pedidos/novo` | Cadastro de pedido | Pré-renderizada |
-| `**` | Página não encontrada | Renderizada no servidor com HTTP `404` em acessos diretos |
+| Rota            | Tela                    | Renderização                                              |
+| --------------- | ----------------------- | --------------------------------------------------------- |
+| `/`             | Visão geral             | Pré-renderizada                                           |
+| `/clientes`     | Lista de clientes       | Pré-renderizada                                           |
+| `/produtos`     | Catálogo com busca      | Pré-renderizada                                           |
+| `/produtos/:id` | Detalhes do produto     | Renderizada no servidor sob demanda em acessos diretos    |
+| `/pedidos`      | Lista de pedidos salvos | Pré-renderizada, com leitura dos pedidos no navegador     |
+| `/pedidos/novo` | Cadastro de pedido      | Pré-renderizada                                           |
+| `**`            | Página não encontrada   | Renderizada no servidor com HTTP `404` em acessos diretos |
 
 - `loadChildren` carrega as configurações de rota das três áreas sob demanda. `loadComponent` carrega as telas correspondentes.
 - O guard `idProdutoValidoGuard` valida o formato do ID de produto e redireciona IDs inválidos ao catálogo. Para um ID válido que a API não encontra, a tela exibe **Produto não encontrado**.
@@ -128,6 +134,14 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 - O estoque disponível é o saldo do catálogo após descontar as unidades dos pedidos salvos, com mínimo de zero. Produtos com saldo zero são omitidos do seletor. O formulário verifica o saldo ao adicionar itens e novamente ao salvar o pedido.
 - Após gravar no `localStorage`, a aplicação volta à lista, atualiza o indicador de Pedidos e recalcula o estoque disponível. Cada pedido pode ser expandido para consultar seus itens.
 
+### Interface e responsividade
+
+- Angular Material integrado ao cabeçalho, aos cartões, aos campos e aos botões, com tema escuro e teal como cor principal.
+- Faixa de apresentação compartilhada entre as telas, alinhada ao conteúdo e com tipografia e espaçamento adaptáveis à largura disponível.
+- Navegação e cartões da Visão geral adaptados a telas estreitas. As listas e os campos do formulário passam para uma coluna abaixo de `40rem`.
+- Estilo consistente para as ações do formulário, o retorno ao catálogo e o retorno à Visão geral pela página de erro.
+- Formatação de valores em reais (`pt-BR`) no cadastro e na consulta de pedidos. Os cálculos continuam em centavos.
+
 ## Uso de Inteligência Artificial
 
 Usei o ChatGPT (Codex) como apoio para organizar componentes, entender recursos do Angular e analisar falhas nos testes.
@@ -138,26 +152,31 @@ Na Etapa 6, revisei a configuração inicial de rotas e apliquei o mesmo padrão
 
 Na revisão do estoque, centralizei o cálculo do saldo para que o catálogo, os detalhes e o cadastro apliquem a mesma regra. Atualizei o teste de detalhes para que o estoque simulado do catálogo e o saldo disponível tenham valores diferentes, verificando qual valor é exibido.
 
+Na Etapa 7, usei a IA para explorar opções de tema.
+
 ## Validação
 
-O `npm run build` pré-renderizou cinco rotas e gerou bundles sob demanda, incluindo o de `NovoPedido`. Os 17 testes passaram com `npm test -- --watch=false`.
+O `npm run build` gerou os bundles de navegador e servidor sem avisos, pré-renderizou cinco rotas estáticas e gerou bundles sob demanda, incluindo o de `NovoPedido`. Os 17 testes passaram em 15 arquivos com `npm test -- --watch=false`.
 
-| Cenário | Resultado |
-| --- | --- |
-| Busca no catálogo | `mascara` exibiu um resultado, enquanto o indicador Produtos manteve o total de 194. Limpar o campo restaurou os primeiros 10 produtos. |
-| Busca sem resultados | `zzzzzz` exibiu **Nenhum produto encontrado**. |
-| Consulta compartilhada de Produtos | A consulta simulada foi executada uma vez para obter a resposta inicial e reutilizá-la no indicador. |
-| Navegação pelos cartões | Clientes, Produtos e Pedidos abriram suas respectivas páginas. |
-| Lista de clientes | A tela exibiu 10 clientes com nome e e-mail. |
-| Detalhes de um produto | Produtos diferentes abriram seus detalhes correspondentes. O teste automatizado confirmou a leitura do ID e a exibição do saldo disponível simulado. |
-| ID inválido | `/produtos/abc` redirecionou para `/produtos`. |
-| Produto inexistente | `/produtos/999999` exibiu **Produto não encontrado**. |
-| Endereço desconhecido | A página de erro foi exibida, e a requisição direta com `curl` retornou HTTP `404`. |
-| Montagem do pedido | Adicionar o mesmo produto somou as quantidades. Adicionar e remover itens atualizou o total. |
-| Pedidos para clientes diferentes | A lista mostrou dois registros separados, com o cliente, o total e os itens de cada pedido. |
-| Persistência e indicador | O pedido continuou na lista após recarregar a página, e a Visão geral mostrou a contagem atualizada. |
-| Limite de estoque | A tentativa de adicionar 4 unidades de um produto com saldo 3 foi bloqueada. |
-| Produto sem estoque | Após salvar um pedido com as últimas unidades, o produto saiu do seletor e a tela de detalhes mostrou **Estoque disponível: 0**. |
+| Cenário                            | Resultado                                                                                                                                            |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Busca no catálogo                  | `mascara` exibiu um resultado, enquanto o indicador Produtos manteve o total de 194. Limpar o campo restaurou os primeiros 10 produtos.              |
+| Busca sem resultados               | `zzzzzz` exibiu **Nenhum produto encontrado**.                                                                                                       |
+| Consulta compartilhada de Produtos | A consulta simulada foi executada uma vez para obter a resposta inicial e reutilizá-la no indicador.                                                 |
+| Navegação pelos cartões            | Clientes, Produtos e Pedidos abriram suas respectivas páginas.                                                                                       |
+| Lista de clientes                  | A tela exibiu 10 clientes com nome e e-mail.                                                                                                         |
+| Detalhes de um produto             | Produtos diferentes abriram seus detalhes correspondentes. O teste automatizado confirmou a leitura do ID e a exibição do saldo disponível simulado. |
+| ID inválido                        | `/produtos/abc` redirecionou para `/produtos`.                                                                                                       |
+| Produto inexistente                | `/produtos/999999` exibiu **Produto não encontrado**.                                                                                                |
+| Endereço desconhecido              | A página de erro foi exibida, e a requisição direta com `curl` retornou HTTP `404`. O botão de retorno abriu a Visão geral.                          |
+| Montagem do pedido                 | Adicionar o mesmo produto somou as quantidades. Adicionar e remover itens atualizou o total.                                                         |
+| Pedidos para clientes diferentes   | A lista mostrou dois registros separados, com o cliente, o total e os itens de cada pedido.                                                          |
+| Persistência e indicador           | O pedido continuou na lista após recarregar a página, e a Visão geral mostrou a contagem atualizada.                                                 |
+| Limite de estoque                  | A tentativa de adicionar 4 unidades de um produto com saldo 3 foi bloqueada.                                                                         |
+| Produto sem estoque                | Após salvar um pedido com as últimas unidades, o produto saiu do seletor e a tela de detalhes mostrou **Estoque disponível: 0**.                     |
+| Exibição monetária                 | Os valores dos pedidos foram apresentados em reais no cadastro e na consulta.                                                                        |
+| Responsividade em 375 px           | A navegação permaneceu acessível. Cartões e campos se empilharam, e as telas verificadas ficaram sem cortes ou rolagem horizontal.                   |
+| Faixa de apresentação              | O título e o subtítulo ficaram alinhados ao conteúdo em desktop e legíveis em 375 px.                                                                |
 
 ## Limites atuais
 

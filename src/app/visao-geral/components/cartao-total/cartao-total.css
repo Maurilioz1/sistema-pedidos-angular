@@ -1,0 +1,38 @@
+:host,
+.cartao-link {
+    display: block;
+    height: 100%;
+}
+
+.cartao-link {
+    border-radius: 12px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.cartao-link:focus-visible {
+    outline: 2px solid var(--mat-sys-primary);
+    outline-offset: 3px;
+}
+
+mat-card {
+    height: 100%;
+    gap: 0.5rem;
+    padding: 1.25rem;
+    background-color: var(--mat-sys-surface-container);
+}
+
+.cartao-link:hover mat-card {
+    background-color: var(--mat-sys-surface-container-high);
+}
+
+.cartao-area {
+    color: var(--mat-sys-on-surface-variant);
+}
+
+.cartao-resumo {
+    color: var(--mat-sys-primary);
+    font-size: 1.5rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}

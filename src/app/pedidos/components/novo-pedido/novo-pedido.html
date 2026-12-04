@@ -2,72 +2,99 @@
     <h2>Novo pedido</h2>
 
     @if (opcoes$ | async; as opcoes) {
-    @if (opcoes.tipo === 'sucesso') {
-    <label for="cliente-pedido">Cliente</label>
-    <select id="cliente-pedido" [formControl]="clienteId">
-        <option [ngValue]="null">Selecione um cliente</option>
-        @for (cliente of opcoes.clientes; track cliente.id) {
-        <option [ngValue]="cliente.id">{{ cliente.firstName }} {{ cliente.lastName }}</option>
-        }
-    </select>
+        @if (opcoes.tipo === 'sucesso') {
+            <mat-form-field class="campo-cliente" appearance="outline">
+                <mat-label>Cliente</mat-label>
+                <select matNativeControl id="cliente-pedido" [formControl]="clienteId">
+                    <option [ngValue]="null">Selecione um cliente</option>
+                    @for (cliente of opcoes.clientes; track cliente.id) {
+                        <option [ngValue]="cliente.id">
+                            {{ cliente.firstName }} {{ cliente.lastName }}
+                        </option>
+                    }
+                </select>
+            </mat-form-field>
 
-    <fieldset [formGroup]="formularioItem">
-        <legend>Item do pedido</legend>
+            <fieldset class="grupo-item" [formGroup]="formularioItem">
+                <legend>Item do pedido</legend>
 
-        <label for="produto-pedido">Produto</label>
-        <select id="produto-pedido" formControlName="produtoId">
-            <option [ngValue]="null">Selecione um produto</option>
-            @for (produto of opcoes.produtos; track produto.id) {
-            @let saldo = estoqueProdutos.consultarSaldo(produto.id, produto.stock);
+                <div class="campos-item">
+                    <mat-form-field appearance="outline">
+                        <mat-label>Produto</mat-label>
+                        <select matNativeControl id="produto-pedido" formControlName="produtoId">
+                            <option [ngValue]="null">Selecione um produto</option>
+                            @for (produto of opcoes.produtos; track produto.id) {
+                                @let saldo =
+                                    estoqueProdutos.consultarSaldo(produto.id, produto.stock);
+                                @if (saldo !== null && saldo > 0) {
+                                    <option [ngValue]="produto.id">{{ produto.title }}</option>
+                                }
+                            }
+                        </select>
+                    </mat-form-field>
 
-            @if (saldo !== null && saldo > 0) {
-            <option [ngValue]="produto.id">{{ produto.title }}</option>
+                    <mat-form-field appearance="outline">
+                        <mat-label>Quantidade</mat-label>
+                        <input
+                            matInput
+                            id="quantidade-pedido"
+                            type="number"
+                            min="1"
+                            step="1"
+                            formControlName="quantidade"
+                        />
+                    </mat-form-field>
+                </div>
+
+                <button mat-stroked-button type="button" (click)="adicionarItem(opcoes.produtos)">
+                    Adicionar item
+                </button>
+            </fieldset>
+
+            @if (erroItem(); as mensagem) {
+                <p role="alert">{{ mensagem }}</p>
             }
+
+            <h3>Resumo do pedido</h3>
+
+            @if (obterClienteSelecionado(opcoes.clientes); as cliente) {
+                <p>Cliente: {{ cliente.firstName }} {{ cliente.lastName }}</p>
+            } @else {
+                <p>Selecione um cliente para o pedido.</p>
             }
-        </select>
 
-        <label for="quantidade-pedido">Quantidade</label>
-        <input id="quantidade-pedido" type="number" min="1" step="1" formControlName="quantidade" />
+            <ul>
+                @for (item of itens(); track item.produtoId) {
+                    <li>
+                        {{ item.nomeProduto }} — Quantidade: {{ item.quantidade }}
+                        <button
+                            mat-button
+                            type="button"
+                            [attr.aria-label]="'Remover ' + item.nomeProduto"
+                            (click)="removerItem(item.produtoId)"
+                        >
+                            Remover
+                        </button>
+                    </li>
+                }
+            </ul>
+            <p><strong>Total do pedido:</strong> {{ formatarValorPedido(totalCentavos()) }}</p>
 
-        <button type="button" (click)="adicionarItem(opcoes.produtos)">Adicionar item</button>
-    </fieldset>
-
-    @if (erroItem(); as mensagem) {
-    <p role="alert">{{ mensagem }}</p>
-    }
-
-    <h3>Resumo do pedido</h3>
-
-    @if (obterClienteSelecionado(opcoes.clientes); as cliente) {
-    <p>Cliente: {{ cliente.firstName }} {{ cliente.lastName }}</p>
-    } @else {
-    <p>Selecione um cliente para o pedido.</p>
-    }
-
-    <ul>
-        @for (item of itens(); track item.produtoId) {
-        <li>
-            {{ item.nomeProduto }} — Quantidade: {{ item.quantidade }}
-            <button type="button" [attr.aria-label]="'Remover ' + item.nomeProduto"
-                (click)="removerItem(item.produtoId)">
-                Remover
+            <button
+                mat-flat-button
+                type="button"
+                (click)="salvarPedido(opcoes.clientes, opcoes.produtos)"
+            >
+                Salvar pedido
             </button>
-        </li>
+
+            @if (erroPedido(); as mensagem) {
+                <p role="alert">{{ mensagem }}</p>
+            }
+        } @else {
+            <p role="alert">Não foi possível carregar as opções do pedido.</p>
         }
-    </ul>
-    <p><strong>Total do pedido:</strong> {{ totalCentavos() / 100 | number: '1.2-2' }}</p>
-
-    <button type="button" (click)="salvarPedido(opcoes.clientes, opcoes.produtos)">
-        Salvar pedido
-    </button>
-
-    @if (erroPedido(); as mensagem) {
-    <p role="alert">{{ mensagem }}</p>
-    }
     } @else {
-    <p role="alert">Não foi possível carregar as opções do pedido.</p>
-    }
-    } @else {
-    <p role="status">Carregando clientes e produtos…</p>
+        <p role="status">Carregando clientes e produtos…</p>
     }
 </section>

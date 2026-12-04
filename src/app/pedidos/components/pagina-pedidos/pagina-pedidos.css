@@ -1,0 +1,13 @@
+.pedido-detalhes {
+  width: 100%;
+}
+
+.pedido-detalhes summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pedido-detalhes summary:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 4px;
+}

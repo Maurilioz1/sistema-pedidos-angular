@@ -1,1 +1,6 @@
-<a [routerLink]="rota()">{{ area() }}: <strong>{{ resumo() }}</strong></a>
+<a class="cartao-link" [routerLink]="rota()">
+    <mat-card appearance="outlined">
+        <span class="cartao-area">{{ area() }}</span>
+        <strong class="cartao-resumo">{{ resumo() }}</strong>
+    </mat-card>
+</a>

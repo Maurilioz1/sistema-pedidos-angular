@@ -4,23 +4,31 @@
     @let indicadorProdutos = indicadorProdutos$ | async;
     @let indicadorClientes = indicadorClientes$ | async;
 
-    <ul>
+    <ul class="grade-indicadores">
         @for (item of areas; track item.id) {
-        @let indicador = item.id === 'clientes'
-        ? indicadorClientes
-        : (item.id === 'produtos' ? indicadorProdutos : null);
+            @let indicador =
+                item.id === 'clientes'
+                    ? indicadorClientes
+                    : item.id === 'produtos'
+                      ? indicadorProdutos
+                      : null;
 
-        @let resumo = item.id === 'pedidos'
-        ? (totalPedidos() ?? 'Total indisponível')
-        : (indicador?.tipo === 'sucesso'
-        ? indicador.total
-        : (indicador?.tipo === 'indisponivel'
-        ? 'Total indisponível'
-        : 'Carregando total…'));
+            @let resumo =
+                item.id === 'pedidos'
+                    ? (totalPedidos() ?? 'Total indisponível')
+                    : indicador?.tipo === 'sucesso'
+                      ? indicador.total
+                      : indicador?.tipo === 'indisponivel'
+                        ? 'Total indisponível'
+                        : 'Carregando total…';
 
-        <li>
-            <app-cartao-total [area]="item.area" [rota]="item.rota" [resumo]="resumo"></app-cartao-total>
-        </li>
+            <li>
+                <app-cartao-total
+                    [area]="item.area"
+                    [rota]="item.rota"
+                    [resumo]="resumo"
+                ></app-cartao-total>
+            </li>
         }
     </ul>
 </section>

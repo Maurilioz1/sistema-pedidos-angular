@@ -2,22 +2,27 @@
     <h2>Clientes</h2>
 
     @if (clientes$ | async; as estado) {
-    @if (estado.tipo === 'sucesso') {
-    <p>Exibindo {{ estado.catalogo.users.length }} de {{ estado.catalogo.total }} clientes.</p>
+        @if (estado.tipo === 'sucesso') {
+            <p>
+                Exibindo {{ estado.catalogo.users.length }} de {{ estado.catalogo.total }} clientes.
+            </p>
 
-    @if (estado.catalogo.users.length > 0) {
-    <ul>
-        @for (cliente of estado.catalogo.users; track cliente.id) {
-        <li>{{ cliente.firstName }} {{ cliente.lastName }} — {{ cliente.email }}</li>
+            @if (estado.catalogo.users.length > 0) {
+                <ul class="lista-registros">
+                    @for (cliente of estado.catalogo.users; track cliente.id) {
+                        <li>
+                            <strong>{{ cliente.firstName }} {{ cliente.lastName }}</strong>
+                            <span class="registro-detalhe">{{ cliente.email }}</span>
+                        </li>
+                    }
+                </ul>
+            } @else {
+                <p>Nenhum cliente encontrado.</p>
+            }
+        } @else {
+            <p role="alert">Não foi possível carregar os clientes.</p>
         }
-    </ul>
     } @else {
-    <p>Nenhum cliente encontrado.</p>
-    }
-    } @else {
-    <p role="alert">Não foi possível carregar os clientes.</p>
-    }
-    } @else {
-    <p role="status">Carregando clientes…</p>
+        <p role="status">Carregando clientes…</p>
     }
 </section>

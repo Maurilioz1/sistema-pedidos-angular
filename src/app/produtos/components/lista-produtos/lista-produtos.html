@@ -2,35 +2,44 @@
     <h2>Catálogo de produtos</h2>
 
     <form [formGroup]="formularioBusca">
-        <label for="busca-produto">Nome do produto</label>
-        <input id="busca-produto" type="search" formControlName="termo" />
+        <mat-form-field class="campo-busca" appearance="outline">
+            <mat-label>Nome do produto</mat-label>
+            <input matInput id="busca-produto" type="search" formControlName="termo" />
+        </mat-form-field>
 
         @if (formularioBusca.controls.termo.hasError('minlength')) {
-        <p>Digite pelo menos dois caracteres.</p>
+            <p>Digite pelo menos dois caracteres.</p>
         }
     </form>
 
     @if (catalogo$ | async; as estado) {
-    @if (estado.tipo === 'carregando') {
-    <p role="status">Carregando produtos…</p>
-    } @else if (estado.tipo === 'erro') {
-    <p role="alert">Não foi possível carregar os produtos. Altere a busca para tentar novamente.</p>
-    } @else if (estado.tipo === 'sucesso') {
-    @if (estado.catalogo.products.length > 0) {
-    <p>Exibindo {{ estado.catalogo.products.length }} de {{ estado.catalogo.total }} produtos.</p>
-    <ul>
-        @for (produto of estado.catalogo.products; track produto.id) {
-        @let saldo = estoqueProdutos.consultarSaldo(produto.id, produto.stock);
+        @if (estado.tipo === 'carregando') {
+            <p role="status">Carregando produtos…</p>
+        } @else if (estado.tipo === 'erro') {
+            <p role="alert">
+                Não foi possível carregar os produtos. Altere a busca para tentar novamente.
+            </p>
+        } @else if (estado.tipo === 'sucesso') {
+            @if (estado.catalogo.products.length > 0) {
+                <p>
+                    Exibindo {{ estado.catalogo.products.length }} de
+                    {{ estado.catalogo.total }} produtos.
+                </p>
+                <ul class="lista-registros">
+                    @for (produto of estado.catalogo.products; track produto.id) {
+                        @let saldo = estoqueProdutos.consultarSaldo(produto.id, produto.stock);
 
-        <li>
-            <a [routerLink]="['/produtos', produto.id]">{{ produto.title }}</a>
-            — Estoque disponível: {{ saldo ?? 'Indisponível' }}
-        </li>
+                        <li>
+                            <a [routerLink]="['/produtos', produto.id]">{{ produto.title }}</a>
+                            <span class="registro-detalhe"
+                                >Estoque disponível: {{ saldo ?? 'Indisponível' }}</span
+                            >
+                        </li>
+                    }
+                </ul>
+            } @else {
+                <p>Nenhum produto encontrado.</p>
+            }
         }
-    </ul>
-    } @else {
-    <p>Nenhum produto encontrado.</p>
-    }
-    }
     }
 </section>
