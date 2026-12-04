@@ -20,9 +20,11 @@
     <p>Exibindo {{ estado.catalogo.products.length }} de {{ estado.catalogo.total }} produtos.</p>
     <ul>
         @for (produto of estado.catalogo.products; track produto.id) {
+        @let saldo = estoqueProdutos.consultarSaldo(produto.id, produto.stock);
+
         <li>
             <a [routerLink]="['/produtos', produto.id]">{{ produto.title }}</a>
-            — Estoque: {{ produto.stock }}
+            — Estoque disponível: {{ saldo ?? 'Indisponível' }}
         </li>
         }
     </ul>

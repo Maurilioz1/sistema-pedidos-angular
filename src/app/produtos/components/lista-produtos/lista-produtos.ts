@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Component, inject } from '@angular/core';
 import { FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, map, startWith, switchMap, catchError, of } from 'rxjs';
+import { EstoqueProdutos } from '../../services/estoque-produtos';
 import { CatalogoProdutos } from '../../services/catalogo-produtos';
 import { EstadoCatalogoProdutos } from '../../services/estado-catalogo-produtos';
 
@@ -13,15 +14,16 @@ import { EstadoCatalogoProdutos } from '../../services/estado-catalogo-produtos'
   templateUrl: './lista-produtos.html',
 })
 export class ListaProdutos {
+  protected readonly estoqueProdutos = inject(EstoqueProdutos);
+  private readonly catalogoProdutos = inject(CatalogoProdutos);
+  private readonly estadoCatalogoProdutos = inject(EstadoCatalogoProdutos);
+
   protected readonly formularioBusca = new FormGroup({
     termo: new FormControl('', {
       nonNullable: true,
       validators: [Validators.minLength(2)],
     }),
   });
-
-  private readonly catalogoProdutos = inject(CatalogoProdutos);
-  private readonly estadoCatalogoProdutos = inject(EstadoCatalogoProdutos);
 
   protected readonly catalogo$ = this.formularioBusca.controls.termo.valueChanges.pipe(
     map((termo) => termo.trim()),

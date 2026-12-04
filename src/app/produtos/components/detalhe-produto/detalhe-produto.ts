@@ -3,6 +3,7 @@ import { Component, inject } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { EstoqueProdutos } from '../../services/estoque-produtos';
 import { CatalogoProdutos } from '../../services/catalogo-produtos';
 
 @Component({
@@ -14,6 +15,8 @@ import { CatalogoProdutos } from '../../services/catalogo-produtos';
 export class DetalheProduto {
   private readonly rota = inject(ActivatedRoute);
   private readonly catalogoProdutos = inject(CatalogoProdutos);
+
+  protected readonly estoqueProdutos = inject(EstoqueProdutos);
 
   protected readonly detalhe$ = this.rota.paramMap.pipe(
     map((parametros) => Number(parametros.get('id'))),

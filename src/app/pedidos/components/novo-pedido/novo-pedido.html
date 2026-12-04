@@ -18,7 +18,11 @@
         <select id="produto-pedido" formControlName="produtoId">
             <option [ngValue]="null">Selecione um produto</option>
             @for (produto of opcoes.produtos; track produto.id) {
+            @let saldo = estoqueProdutos.consultarSaldo(produto.id, produto.stock);
+
+            @if (saldo !== null && saldo > 0) {
             <option [ngValue]="produto.id">{{ produto.title }}</option>
+            }
             }
         </select>
 
@@ -44,15 +48,16 @@
         @for (item of itens(); track item.produtoId) {
         <li>
             {{ item.nomeProduto }} — Quantidade: {{ item.quantidade }}
-            <button type="button" (click)="removerItem(item.produtoId)">
-                Remover {{ item.nomeProduto }}
+            <button type="button" [attr.aria-label]="'Remover ' + item.nomeProduto"
+                (click)="removerItem(item.produtoId)">
+                Remover
             </button>
         </li>
         }
     </ul>
     <p><strong>Total do pedido:</strong> {{ totalCentavos() / 100 | number: '1.2-2' }}</p>
 
-    <button type="button" (click)="salvarPedido(opcoes.clientes)">
+    <button type="button" (click)="salvarPedido(opcoes.clientes, opcoes.produtos)">
         Salvar pedido
     </button>
 

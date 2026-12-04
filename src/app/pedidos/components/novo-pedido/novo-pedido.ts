@@ -8,8 +8,9 @@ import { calcularTotalCentavos } from '../../models/pedido';
 import { RegistroPedidos } from '../../services/registro-pedidos';
 import { CatalogoClientes } from '../../../clientes/services/catalogo-clientes';
 import type { ClienteDoCatalogo } from '../../../clientes/services/catalogo-clientes';
-import { EstadoCatalogoProdutos } from '../../../produtos/services/estado-catalogo-produtos';
+import { EstoqueProdutos } from '../../../produtos/services/estoque-produtos';
 import type { ProdutoDoCatalogo } from '../../../produtos/services/catalogo-produtos';
+import { EstadoCatalogoProdutos } from '../../../produtos/services/estado-catalogo-produtos';
 
 @Component({
   imports: [AsyncPipe, ReactiveFormsModule, DecimalPipe],
@@ -18,6 +19,17 @@ import type { ProdutoDoCatalogo } from '../../../produtos/services/catalogo-prod
   templateUrl: './novo-pedido.html',
 })
 export class NovoPedido {
+  private readonly router = inject(Router);
+  private readonly registroPedidos = inject(RegistroPedidos);
+  private readonly catalogoClientes = inject(CatalogoClientes);
+  private readonly estadoCatalogoProdutos = inject(EstadoCatalogoProdutos);
+
+  protected readonly erroItem = signal<string | null>(null);
+  protected readonly erroPedido = signal<string | null>(null);
+  protected readonly estoqueProdutos = inject(EstoqueProdutos);
+  protected readonly itens = signal<readonly ItemPedido[]>([]);
+  protected readonly totalCentavos = computed(() => calcularTotalCentavos(this.itens()));
+
   protected readonly clienteId = new FormControl<number | null>(null, {
     validators: [Validators.required],
   });
@@ -31,9 +43,6 @@ export class NovoPedido {
     }),
   });
 
-  private readonly catalogoClientes = inject(CatalogoClientes);
-  private readonly estadoCatalogoProdutos = inject(EstadoCatalogoProdutos);
-
   protected readonly opcoes$ = forkJoin({
     clientes: this.catalogoClientes.listarClientes(),
     produtos: this.estadoCatalogoProdutos.catalogoInicial$,
@@ -45,10 +54,6 @@ export class NovoPedido {
     }) as const),
     catchError(() => of({ tipo: 'erro' } as const)),
   );
-
-  protected readonly itens = signal<readonly ItemPedido[]>([]);
-  protected readonly totalCentavos = computed(() => calcularTotalCentavos(this.itens()));
-  protected readonly erroItem = signal<string | null>(null);
 
   protected adicionarItem(produtos: readonly ProdutoDoCatalogo[]): void {
     const { produtoId, quantidade } = this.formularioItem.getRawValue();
@@ -68,9 +73,15 @@ export class NovoPedido {
     const itens = this.itens();
     const itemExistente = itens.find((item) => item.produtoId === produto.id);
     const quantidadeTotal = (itemExistente?.quantidade ?? 0) + quantidade;
+    const saldo = this.estoqueProdutos.consultarSaldo(produto.id, produto.stock);
 
-    if (quantidadeTotal > produto.stock) {
-      this.erroItem.set(`Estoque disponível para este produto: ${produto.stock}.`);
+    if (saldo === null) {
+      this.erroItem.set('Não foi possível verificar o estoque disponível.');
+      return;
+    }
+
+    if (quantidadeTotal > saldo) {
+      this.erroItem.set(`Estoque disponível para este produto: ${saldo}.`);
       return;
     }
 
@@ -112,12 +123,10 @@ export class NovoPedido {
     }
   }
 
-  private readonly registroPedidos = inject(RegistroPedidos);
-  private readonly router = inject(Router);
-
-  protected readonly erroPedido = signal<string | null>(null);
-
-  protected salvarPedido(clientes: readonly ClienteDoCatalogo[]): void {
+  protected salvarPedido(
+    clientes: readonly ClienteDoCatalogo[],
+    produtos: readonly ProdutoDoCatalogo[],
+  ): void {
     this.erroPedido.set(null);
 
     const cliente = this.obterClienteSelecionado(clientes);
@@ -126,6 +135,18 @@ export class NovoPedido {
     if (!cliente || itens.length === 0) {
       this.erroPedido.set('Selecione um cliente e adicione pelo menos um item.');
       return;
+    }
+
+    for (const item of itens) {
+      const produto = produtos.find((opcao) => opcao.id === item.produtoId);
+      const saldo = produto
+        ? this.estoqueProdutos.consultarSaldo(produto.id, produto.stock)
+        : null;
+
+      if (saldo === null || item.quantidade > saldo) {
+        this.erroPedido.set(`Confira o estoque disponível de ${item.nomeProduto}.`);
+        return;
+      }
     }
 
     const salvo = this.registroPedidos.salvarPedido({

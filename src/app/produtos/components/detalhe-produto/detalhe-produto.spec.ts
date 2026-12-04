@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
+import { EstoqueProdutos } from '../../services/estoque-produtos';
 
 import { routes } from '../../../app.routes';
 import { CatalogoProdutos } from '../../services/catalogo-produtos';
@@ -19,6 +20,10 @@ describe('DetalheProduto', () => {
               of({ id, title: `Produto ${id}`, price: 10, stock: 4 }),
           },
         },
+        {
+          provide: EstoqueProdutos,
+          useValue: { consultarSaldo: () => 2 },
+        },
       ],
     });
 
@@ -27,6 +32,6 @@ describe('DetalheProduto', () => {
 
     const texto = harness.routeNativeElement?.textContent;
     expect(texto).toContain('Produto 1');
-    expect(texto).toContain('Estoque: 4');
+    expect(texto).toContain('Estoque disponível: 2');
   });
 });

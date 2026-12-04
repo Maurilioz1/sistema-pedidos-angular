@@ -2,7 +2,7 @@
 
 Aplicação de gestão de clientes, produtos e pedidos desenvolvida como projeto acadêmico da disciplina Aplicações Corporativas com Angular, no MBA em Engenharia de Front-End com IA do Infnet.
 
-A Visão geral apresenta indicadores e dá acesso às três áreas. A aplicação consulta clientes e produtos de demonstração na DummyJSON e permite cadastrar e consultar pedidos salvos no navegador.
+A Visão geral apresenta indicadores e dá acesso às três áreas. A aplicação consulta clientes e produtos de demonstração na DummyJSON, permite cadastrar e consultar pedidos salvos no navegador e calcula o estoque disponível a partir das unidades já registradas nesses pedidos.
 
 ## Etapas concluídas
 
@@ -63,16 +63,17 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 | `src/app/clientes/components/lista-clientes/` | Exibir nomes e e-mails de clientes de demonstração e os estados da consulta. |
 | `src/app/clientes/services/catalogo-clientes.ts` | Consultar a lista e o total de usuários da DummyJSON. |
 | `src/app/produtos/produtos.routes.ts` | Definir as rotas do catálogo e dos detalhes. |
-| `src/app/produtos/components/lista-produtos/` | Exibir o catálogo, validar a busca e oferecer links para os detalhes. |
-| `src/app/produtos/components/detalhe-produto/` | Ler o ID da rota, consultar o produto e apresentar o resultado. |
+| `src/app/produtos/components/lista-produtos/` | Exibir o catálogo e o estoque disponível, validar a busca e oferecer links para os detalhes. |
+| `src/app/produtos/components/detalhe-produto/` | Ler o ID da rota, consultar o produto e apresentar os detalhes com o estoque disponível. |
 | `src/app/produtos/guards/id-produto-valido.guard.ts` | Validar o formato do ID e redirecionar IDs inválidos ao catálogo. |
 | `src/app/produtos/services/catalogo-produtos.ts` | Listar, buscar e consultar produtos por ID com `HttpClient`. |
 | `src/app/produtos/services/estado-catalogo-produtos.ts` | Compartilhar a consulta inicial e derivar o total de produtos. |
+| `src/app/produtos/services/estoque-produtos.ts` | Calcular o estoque disponível a partir do estoque do catálogo e das unidades em pedidos salvos. |
 | `src/app/pedidos/pedidos.routes.ts` | Definir as rotas da lista e do cadastro de pedidos. |
 | `src/app/pedidos/components/pagina-pedidos/` | Exibir os pedidos salvos, com o cliente, o total e os itens de cada registro. |
-| `src/app/pedidos/components/novo-pedido/` | Selecionar o cliente, montar o pedido, validar os itens e solicitar a gravação. |
+| `src/app/pedidos/components/novo-pedido/` | Selecionar o cliente, montar o pedido, validar as quantidades e solicitar a gravação. |
 | `src/app/pedidos/models/pedido.ts` | Definir os tipos de pedido e item e calcular o total em centavos. |
-| `src/app/pedidos/services/registro-pedidos.ts` | Ler e salvar pedidos no navegador e disponibilizar a lista por meio de um signal. |
+| `src/app/pedidos/services/registro-pedidos.ts` | Ler e salvar pedidos no navegador, disponibilizar a lista por meio de um signal e somar as unidades registradas por produto. |
 
 ## Recursos implementados
 
@@ -85,7 +86,7 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 ### Arquitetura com serviços e módulos
 
 - Organização por funcionalidade, com componentes, serviços e rotas agrupados nas áreas correspondentes.
-- Injeção de dependência com `inject()`. Os serviços de catálogo consultam a API, e `RegistroPedidos` cuida da persistência dos pedidos.
+- Injeção de dependência com `inject()`. Os serviços de catálogo consultam a API, `RegistroPedidos` cuida da persistência e `EstoqueProdutos` centraliza o cálculo do saldo.
 - O `VisaoGeralModule` importa e exporta o componente standalone `VisaoGeral`, usado pela página inicial.
 
 ### Formulários e integração com API
@@ -97,9 +98,10 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 
 ### Estado e reatividade
 
-- `EstadoCatalogoProdutos` usa `shareReplay` para compartilhar a consulta inicial sem filtro. O indicador Produtos mantém o total do catálogo enquanto o filtro altera a lista.
+- `EstadoCatalogoProdutos` usa `shareReplay` para compartilhar a consulta inicial sem filtro. O indicador Produtos mantém o total de registros do catálogo enquanto o filtro altera a lista.
 - O indicador Clientes usa o total de usuários de demonstração.
 - A lista e o indicador de Pedidos leem o mesmo signal. A contagem só mostra zero depois de confirmar que o armazenamento local está vazio.
+- A quantidade registrada por produto é derivada dos pedidos salvos. Catálogo, detalhes e formulário usam o saldo calculado pelo mesmo serviço.
 
 ### Roteamento e navegação
 
@@ -117,13 +119,14 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 - O guard `idProdutoValidoGuard` valida o formato do ID de produto e redireciona IDs inválidos ao catálogo. Para um ID válido que a API não encontra, a tela exibe **Produto não encontrado**.
 - Os cartões abrem suas áreas, o catálogo oferece acesso aos detalhes e o cabeçalho permite voltar à Visão geral.
 
-### Cadastro e consulta de pedidos
+### Cadastro, consulta de pedidos e estoque
 
 - A partir de `/pedidos`, o link **Novo pedido** abre o formulário com as opções de clientes e produtos.
 - Cada pedido tem um cliente. A seleção fica bloqueada enquanto houver itens e é liberada quando todos forem removidos.
-- O formulário aceita quantidades inteiras positivas. Ao adicionar o mesmo produto novamente, soma as quantidades e verifica o limite de estoque informado pelo catálogo.
+- O formulário aceita quantidades inteiras positivas e soma as quantidades ao adicionar o mesmo produto. O botão **Remover** retira o item do resumo.
 - O pedido guarda os nomes e os preços usados no cadastro. O total é calculado em centavos e atualizado ao adicionar ou remover itens.
-- Após gravar no `localStorage`, a aplicação volta à lista e atualiza o indicador. Cada pedido pode ser expandido para consultar seus itens.
+- O estoque disponível é o saldo do catálogo após descontar as unidades dos pedidos salvos, com mínimo de zero. Produtos com saldo zero são omitidos do seletor. O formulário verifica o saldo ao adicionar itens e novamente ao salvar o pedido.
+- Após gravar no `localStorage`, a aplicação volta à lista, atualiza o indicador de Pedidos e recalcula o estoque disponível. Cada pedido pode ser expandido para consultar seus itens.
 
 ## Uso de Inteligência Artificial
 
@@ -131,7 +134,9 @@ Usei o ChatGPT (Codex) como apoio para organizar componentes, entender recursos 
 
 Nas Etapas 3 a 5, revisei a organização por funcionalidade, substituí consultas externas por respostas simuladas nos testes de componentes e compartilhei a consulta inicial de Produtos para preservar o significado do indicador durante a busca.
 
-Na Etapa 6, revisei a configuração inicial de rotas e apliquei o mesmo padrão de carregamento por área a Clientes, Produtos e Pedidos. Usei `RouterTestingHarness` para verificar a passagem do ID da rota ao serviço com dados simulados. No cadastro de pedidos, revisei o comportamento do seletor de cliente após observar que trocar a seleção mudava o nome associado ao resumo já montado. Bloqueei a seleção enquanto houver itens e permiti removê-los para trocar de cliente.
+Na Etapa 6, revisei a configuração inicial de rotas e apliquei o mesmo padrão de carregamento por área a Clientes, Produtos e Pedidos. Usei `RouterTestingHarness` para verificar a passagem do ID da rota ao serviço com dados simulados. No cadastro de pedidos, bloqueei a troca de cliente enquanto houver itens e permiti removê-los para corrigir a seleção.
+
+Na revisão do estoque, centralizei o cálculo do saldo para que o catálogo, os detalhes e o cadastro apliquem a mesma regra. Atualizei o teste de detalhes para que o estoque simulado do catálogo e o saldo disponível tenham valores diferentes, verificando qual valor é exibido.
 
 ## Validação
 
@@ -144,14 +149,16 @@ O `npm run build` pré-renderizou cinco rotas e gerou bundles sob demanda, inclu
 | Consulta compartilhada de Produtos | A consulta simulada foi executada uma vez para obter a resposta inicial e reutilizá-la no indicador. |
 | Navegação pelos cartões | Clientes, Produtos e Pedidos abriram suas respectivas páginas. |
 | Lista de clientes | A tela exibiu 10 clientes com nome e e-mail. |
-| Detalhes de um produto | Produtos diferentes abriram seus detalhes correspondentes. O teste automatizado confirmou a leitura do ID e a exibição dos dados simulados. |
+| Detalhes de um produto | Produtos diferentes abriram seus detalhes correspondentes. O teste automatizado confirmou a leitura do ID e a exibição do saldo disponível simulado. |
 | ID inválido | `/produtos/abc` redirecionou para `/produtos`. |
 | Produto inexistente | `/produtos/999999` exibiu **Produto não encontrado**. |
 | Endereço desconhecido | A página de erro foi exibida, e a requisição direta com `curl` retornou HTTP `404`. |
-| Montagem do pedido | Adicionar o mesmo produto somou as quantidades. Exceder o estoque exibiu uma mensagem e preservou os itens. Adicionar e remover itens atualizou o total. |
-| Pedidos para clientes diferentes | A lista mostrou dois registros separados. Ao expandir cada registro, foram exibidos o cliente, o total e os itens do pedido correspondente. |
+| Montagem do pedido | Adicionar o mesmo produto somou as quantidades. Adicionar e remover itens atualizou o total. |
+| Pedidos para clientes diferentes | A lista mostrou dois registros separados, com o cliente, o total e os itens de cada pedido. |
 | Persistência e indicador | O pedido continuou na lista após recarregar a página, e a Visão geral mostrou a contagem atualizada. |
+| Limite de estoque | A tentativa de adicionar 4 unidades de um produto com saldo 3 foi bloqueada. |
+| Produto sem estoque | Após salvar um pedido com as últimas unidades, o produto saiu do seletor e a tela de detalhes mostrou **Estoque disponível: 0**. |
 
 ## Limites atuais
 
-A DummyJSON fornece dados de demonstração, e cada consulta de lista exibe até 10 registros. Os pedidos ficam no navegador em que foram criados, sem sincronização entre dispositivos. A validação de quantidade usa o estoque retornado pelo catálogo e não atualiza o estoque da DummyJSON. O guard de detalhes valida o formato do ID da rota.
+A DummyJSON fornece dados de demonstração, e cada consulta de lista exibe até 10 registros. Os pedidos e o saldo calculado ficam no navegador em que os pedidos foram criados, sem sincronização entre dispositivos. O estoque da DummyJSON permanece como referência. O guard de detalhes valida o formato do ID da rota.

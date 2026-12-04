@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, inject, Injectable, signal } from '@angular/core';
+import { afterNextRender, inject, Injectable, signal, computed } from '@angular/core';
 import type { Pedido } from '../models/pedido';
 
 const CHAVE_PEDIDOS = 'sistema-pedidos:pedidos:v1';
@@ -10,6 +10,25 @@ export class RegistroPedidos {
     private readonly pedidosSalvos = signal<readonly Pedido[] | null>(null);
 
     readonly pedidos = this.pedidosSalvos.asReadonly();
+
+    readonly quantidadesVendidas = computed<ReadonlyMap<number, number> | null>(() => {
+        const pedidos = this.pedidos();
+
+        if (pedidos === null) {
+            return null;
+        }
+
+        const quantidades = new Map<number, number>();
+
+        for (const pedido of pedidos) {
+            for (const item of pedido.itens) {
+                const quantidadeVendida = quantidades.get(item.produtoId) ?? 0;
+                quantidades.set(item.produtoId, quantidadeVendida + item.quantidade);
+            }
+        }
+
+        return quantidades;
+    });
 
     constructor() {
         afterNextRender(() => {
