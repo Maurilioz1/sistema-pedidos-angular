@@ -14,6 +14,7 @@ A Visão geral apresenta indicadores e dá acesso às três áreas. A aplicaçã
 - Etapa 6 — Roteamento e Navegação.
 - Etapa 7 — Interface e Responsividade.
 - Etapa 8 — Testes e Qualidade.
+- Etapa 9 — Uso de Inteligência Artificial.
 
 ## Tecnologias
 
@@ -164,6 +165,15 @@ Na revisão do estoque, centralizei o cálculo do saldo para que o catálogo, os
 Na Etapa 7, usei a IA para explorar opções de tema.
 
 Na Etapa 8, usei a IA para identificar lacunas na suíte e propor cenários de teste. Usei dados simulados nos testes do formulário para evitar dependência da DummyJSON e mantive os serviços reais no teste que verifica a persistência e o cálculo do estoque. Também conferi no navegador o fluxo completo de cadastro, consulta do pedido e atualização do saldo.
+
+### Análise crítica das decisões
+
+| Aspecto                           | Problema identificado                                                                                                                                                                                                                               | Decisão, justificativa e evidência                                                                                                                                                                                                                                               |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Performance                       | Consultar o catálogo inicial separadamente para a lista e para o indicador duplicaria a requisição. Derivar o indicador da lista filtrada faria o total variar durante a busca.                                                                     | Compartilhei a consulta inicial com `shareReplay` em `EstadoCatalogoProdutos`. O teste confirmou uma única execução da consulta simulada, e a validação no navegador mostrou que o indicador exibiu 194 produtos mesmo quando a busca retornou apenas um.                        |
+| Segurança e integridade dos dados | Os dados no `localStorage` ficam sob controle do navegador. A validação no formulário ajuda a evitar erros de operação, e o saldo calculado depende da integridade dos pedidos armazenados localmente.                                              | Usei a persistência local para os pedidos de demonstração e mantive a verificação de saldo ao adicionar itens e ao salvar. Em uma aplicação com estoque compartilhado, o servidor precisaria validar as quantidades e atualizar o estoque na mesma transação que grava o pedido. |
+| Arquitetura e manutenção          | Repetir o cálculo de estoque no catálogo, nos detalhes e no cadastro poderia fazer cada tela exibir ou aceitar um saldo diferente.                                                                                                                  | Centralizei o cálculo em `EstoqueProdutos`. Os testes unitários verificam as regras do saldo, e o teste de integração confirma que registrar pedidos reduz o saldo disponível.                                                                                                   |
+| Qualidade dos testes              | Um teste de criação do componente verifica a inicialização. Erros no cálculo do total e no bloqueio de quantidades exigem testes que exercitem o formulário. Consultas à DummyJSON também tornariam esses testes dependentes de um serviço externo. | Usei dados simulados para interagir com o formulário e verificar o total, o alerta de estoque e o resumo. No teste de persistência, mantive os serviços reais para verificar o efeito de um pedido salvo sobre o saldo disponível.                                               |
 
 ## Validação
 
