@@ -13,6 +13,7 @@ A Visão geral apresenta indicadores e dá acesso às três áreas. A aplicaçã
 - Etapa 5 — Estado e Reatividade.
 - Etapa 6 — Roteamento e Navegação.
 - Etapa 7 — Interface e Responsividade.
+- Etapa 8 — Testes e Qualidade.
 
 ## Tecnologias
 
@@ -142,6 +143,14 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 - Estilo consistente para as ações do formulário, o retorno ao catálogo e o retorno à Visão geral pela página de erro.
 - Formatação de valores em reais (`pt-BR`) no cadastro e na consulta de pedidos. Os cálculos continuam em centavos.
 
+### Testes e qualidade
+
+| Arquivo                    | Cenários cobertos na etapa 8                                                                                                                             |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `estoque-produtos.spec.ts` | Quatro testes unitários verificam o carregamento pendente, o saldo de um produto sem vendas, o desconto das unidades vendidas e o limite mínimo de zero. |
+| `registro-pedidos.spec.ts` | Um teste de integração grava dois pedidos do mesmo produto no `localStorage` e verifica a redução do saldo após cada venda.                              |
+| `novo-pedido.spec.ts`      | Dois testes de integração interagem com o formulário para verificar o resumo e o total do pedido e o bloqueio de quantidades acima do saldo.             |
+
 ## Uso de Inteligência Artificial
 
 Usei o ChatGPT (Codex) como apoio para organizar componentes, entender recursos do Angular e analisar falhas nos testes.
@@ -154,29 +163,32 @@ Na revisão do estoque, centralizei o cálculo do saldo para que o catálogo, os
 
 Na Etapa 7, usei a IA para explorar opções de tema.
 
+Na Etapa 8, usei a IA para identificar lacunas na suíte e propor cenários de teste. Usei dados simulados nos testes do formulário para evitar dependência da DummyJSON e mantive os serviços reais no teste que verifica a persistência e o cálculo do estoque. Também conferi no navegador o fluxo completo de cadastro, consulta do pedido e atualização do saldo.
+
 ## Validação
 
-O `npm run build` gerou os bundles de navegador e servidor sem avisos, pré-renderizou cinco rotas estáticas e gerou bundles sob demanda, incluindo o de `NovoPedido`. Os 17 testes passaram em 15 arquivos com `npm test -- --watch=false`.
+O `npm run build` gerou os bundles de navegador e servidor sem avisos, pré-renderizou cinco rotas estáticas e gerou bundles sob demanda, incluindo o de `NovoPedido`. Os 24 testes passaram em 16 arquivos com `npm test -- --watch=false`.
 
-| Cenário                            | Resultado                                                                                                                                            |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Busca no catálogo                  | `mascara` exibiu um resultado, enquanto o indicador Produtos manteve o total de 194. Limpar o campo restaurou os primeiros 10 produtos.              |
-| Busca sem resultados               | `zzzzzz` exibiu **Nenhum produto encontrado**.                                                                                                       |
-| Consulta compartilhada de Produtos | A consulta simulada foi executada uma vez para obter a resposta inicial e reutilizá-la no indicador.                                                 |
-| Navegação pelos cartões            | Clientes, Produtos e Pedidos abriram suas respectivas páginas.                                                                                       |
-| Lista de clientes                  | A tela exibiu 10 clientes com nome e e-mail.                                                                                                         |
-| Detalhes de um produto             | Produtos diferentes abriram seus detalhes correspondentes. O teste automatizado confirmou a leitura do ID e a exibição do saldo disponível simulado. |
-| ID inválido                        | `/produtos/abc` redirecionou para `/produtos`.                                                                                                       |
-| Produto inexistente                | `/produtos/999999` exibiu **Produto não encontrado**.                                                                                                |
-| Endereço desconhecido              | A página de erro foi exibida, e a requisição direta com `curl` retornou HTTP `404`. O botão de retorno abriu a Visão geral.                          |
-| Montagem do pedido                 | Adicionar o mesmo produto somou as quantidades. Adicionar e remover itens atualizou o total.                                                         |
-| Pedidos para clientes diferentes   | A lista mostrou dois registros separados, com o cliente, o total e os itens de cada pedido.                                                          |
-| Persistência e indicador           | O pedido continuou na lista após recarregar a página, e a Visão geral mostrou a contagem atualizada.                                                 |
-| Limite de estoque                  | A tentativa de adicionar 4 unidades de um produto com saldo 3 foi bloqueada.                                                                         |
-| Produto sem estoque                | Após salvar um pedido com as últimas unidades, o produto saiu do seletor e a tela de detalhes mostrou **Estoque disponível: 0**.                     |
-| Exibição monetária                 | Os valores dos pedidos foram apresentados em reais no cadastro e na consulta.                                                                        |
-| Responsividade em 375 px           | A navegação permaneceu acessível. Cartões e campos se empilharam, e as telas verificadas ficaram sem cortes ou rolagem horizontal.                   |
-| Faixa de apresentação              | O título e o subtítulo ficaram alinhados ao conteúdo em desktop e legíveis em 375 px.                                                                |
+| Cenário                            | Resultado                                                                                                                                                                                    |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Busca no catálogo                  | `mascara` exibiu um resultado, enquanto o indicador Produtos manteve o total de 194. Limpar o campo restaurou os primeiros 10 produtos.                                                      |
+| Busca sem resultados               | `zzzzzz` exibiu **Nenhum produto encontrado**.                                                                                                                                               |
+| Consulta compartilhada de Produtos | A consulta simulada foi executada uma vez para obter a resposta inicial e reutilizá-la no indicador.                                                                                         |
+| Navegação pelos cartões            | Clientes, Produtos e Pedidos abriram suas respectivas páginas.                                                                                                                               |
+| Lista de clientes                  | A tela exibiu 10 clientes com nome e e-mail.                                                                                                                                                 |
+| Detalhes de um produto             | Produtos diferentes abriram seus detalhes correspondentes. O teste automatizado confirmou a leitura do ID e a exibição do saldo disponível simulado.                                         |
+| ID inválido                        | `/produtos/abc` redirecionou para `/produtos`.                                                                                                                                               |
+| Produto inexistente                | `/produtos/999999` exibiu **Produto não encontrado**.                                                                                                                                        |
+| Endereço desconhecido              | A página de erro foi exibida, e a requisição direta com `curl` retornou HTTP `404`. O botão de retorno abriu a Visão geral.                                                                  |
+| Montagem do pedido                 | Adicionar o mesmo produto somou as quantidades. Adicionar e remover itens atualizou o total. O teste do formulário confirmou que duas unidades de R$ 15,00 resultaram em R$ 30,00 no resumo. |
+| Pedidos para clientes diferentes   | A lista mostrou dois registros separados, com o cliente, o total e os itens de cada pedido.                                                                                                  |
+| Persistência e indicador           | O pedido continuou na lista após recarregar a página, e a Visão geral mostrou a contagem atualizada.                                                                                         |
+| Limite de estoque                  | A tentativa manual de adicionar 4 unidades com saldo de 3 foi bloqueada. No teste automatizado, a tentativa de adicionar 6 unidades com saldo de 5 exibiu um alerta e deixou o resumo vazio. |
+| Produto sem estoque                | Após salvar um pedido com as últimas unidades, o produto saiu do seletor e a tela de detalhes mostrou **Estoque disponível: 0**.                                                             |
+| Exibição monetária                 | Os valores dos pedidos foram apresentados em reais no cadastro e na consulta.                                                                                                                |
+| Responsividade em 375 px           | A navegação permaneceu acessível. Cartões e campos se empilharam, e as telas verificadas ficaram sem cortes ou rolagem horizontal.                                                           |
+| Faixa de apresentação              | O título e o subtítulo ficaram alinhados ao conteúdo em desktop e legíveis em 375 px.                                                                                                        |
+| Fluxo completo de pedido           | Após cadastrar um pedido de uma unidade, o registro permaneceu na lista ao recarregar a página e o estoque disponível nos detalhes caiu de 4 para 3 unidades.                                |
 
 ## Limites atuais
 
