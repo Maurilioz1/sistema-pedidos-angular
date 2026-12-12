@@ -152,6 +152,12 @@ Abra `http://localhost:4200` no navegador. Para encerrar o servidor, pressione *
 | `registro-pedidos.spec.ts` | Um teste de integração grava dois pedidos do mesmo produto no `localStorage` e verifica a redução do saldo após cada venda.                              |
 | `novo-pedido.spec.ts`      | Dois testes de integração interagem com o formulário para verificar o resumo e o total do pedido e o bloqueio de quantidades acima do saldo.             |
 
+### Evolução complementar — Tabelas e paginação
+
+- Produtos e Clientes são exibidos em tabelas do Angular Material com consulta de até 10 registros por página. Os controles estão em português e permitem ir diretamente à primeira ou à última página.
+- Ao mudar o termo de busca de produtos, a tabela volta à primeira página. O paginador usa o total dos resultados filtrados e o indicador da Visão geral mantém o total do catálogo.
+- O cabeçalho de navegação permanece visível durante a rolagem.
+
 ## Uso de Inteligência Artificial
 
 Usei o ChatGPT (Codex) como apoio para organizar componentes, entender recursos do Angular e analisar falhas nos testes.
@@ -163,6 +169,8 @@ Na Etapa 6, revisei a configuração inicial de rotas e apliquei o mesmo padrão
 Na revisão do estoque, centralizei o cálculo do saldo para que o catálogo, os detalhes e o cadastro apliquem a mesma regra. Atualizei o teste de detalhes para que o estoque simulado do catálogo e o saldo disponível tenham valores diferentes, verificando qual valor é exibido.
 
 Na Etapa 7, usei a IA para explorar opções de tema.
+
+Na evolução dos catálogos, usei a IA para avaliar opções de tabela e reutilizei o Angular Material. O primeiro build com a tradução global do paginador atingiu 678,61 kB no pacote inicial. Registrei a tradução nos componentes de catálogo, carregados sob demanda, e conferi a redução para 363,97 kB no build final, abaixo do limite de 500 kB.
 
 Na Etapa 8, usei a IA para identificar lacunas na suíte e propor cenários de teste. Usei dados simulados nos testes do formulário para evitar dependência da DummyJSON e mantive os serviços reais no teste que verifica a persistência e o cálculo do estoque. Também conferi no navegador o fluxo completo de cadastro, consulta do pedido e atualização do saldo.
 
@@ -177,7 +185,7 @@ Na Etapa 8, usei a IA para identificar lacunas na suíte e propor cenários de t
 
 ## Validação
 
-O `npm run build` gerou os bundles de navegador e servidor sem avisos, pré-renderizou cinco rotas estáticas e gerou bundles sob demanda, incluindo o de `NovoPedido`. Os 24 testes passaram em 16 arquivos com `npm test -- --watch=false`.
+O `npm run build` gerou os bundles de navegador e servidor sem avisos, pré-renderizou cinco rotas estáticas e gerou bundles sob demanda, incluindo o de `NovoPedido`. O pacote inicial do navegador ficou em 363,97 kB. Os 24 testes passaram em 16 arquivos com `npm test -- --watch=false`.
 
 | Cenário                            | Resultado                                                                                                                                                                                    |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -185,7 +193,8 @@ O `npm run build` gerou os bundles de navegador e servidor sem avisos, pré-rend
 | Busca sem resultados               | `zzzzzz` exibiu **Nenhum produto encontrado**.                                                                                                                                               |
 | Consulta compartilhada de Produtos | A consulta simulada foi executada uma vez para obter a resposta inicial e reutilizá-la no indicador.                                                                                         |
 | Navegação pelos cartões            | Clientes, Produtos e Pedidos abriram suas respectivas páginas.                                                                                                                               |
-| Lista de clientes                  | A tela exibiu 10 clientes com nome e e-mail.                                                                                                                                                 |
+| Lista de clientes                  | A tabela exibiu nome e e-mail e permitiu navegar pelo catálogo de demonstração.                                                                                                              |
+| Paginação dos catálogos            | Produtos e Clientes exibiram páginas distintas, com controles em português e acesso à primeira e à última página.                                                                            |
 | Detalhes de um produto             | Produtos diferentes abriram seus detalhes correspondentes. O teste automatizado confirmou a leitura do ID e a exibição do saldo disponível simulado.                                         |
 | ID inválido                        | `/produtos/abc` redirecionou para `/produtos`.                                                                                                                                               |
 | Produto inexistente                | `/produtos/999999` exibiu **Produto não encontrado**.                                                                                                                                        |
@@ -202,4 +211,4 @@ O `npm run build` gerou os bundles de navegador e servidor sem avisos, pré-rend
 
 ## Limites atuais
 
-A DummyJSON fornece dados de demonstração, e cada consulta de lista exibe até 10 registros. Os pedidos e o saldo calculado ficam no navegador em que os pedidos foram criados, sem sincronização entre dispositivos. O estoque da DummyJSON permanece como referência. O guard de detalhes valida o formato do ID da rota.
+A DummyJSON fornece dados de demonstração. As telas de Clientes e Produtos carregam até 10 registros por página e permitem navegar pelos resultados. Os seletores do formulário de novo pedido continuam usando os 10 primeiros registros de cada catálogo. Os pedidos e o saldo calculado ficam no navegador em que os pedidos foram criados, sem sincronização entre dispositivos. O estoque da DummyJSON permanece como referência. O guard de detalhes valida o formato do ID da rota.

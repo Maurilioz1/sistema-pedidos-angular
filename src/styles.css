@@ -64,6 +64,13 @@ main>p {
   min-width: 0;
 }
 
+.tabela-catalogo mat-paginator {
+    display: block;
+    border-block-start: 1px solid var(--mat-sys-outline-variant);
+    background-color: var(--mat-sys-surface-container);
+    color: var(--mat-sys-on-surface);
+}
+
 @media (max-width: 40rem) {
   .lista-registros > li {
     flex-direction: column;

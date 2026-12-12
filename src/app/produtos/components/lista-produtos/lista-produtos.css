@@ -2,3 +2,27 @@
   width: 100%;
   max-width: 26rem;
 }
+
+.tabela-catalogo {
+    overflow-x: auto;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-radius: 0.75rem;
+}
+
+.tabela-catalogo table {
+    width: 100%;
+}
+
+.tabela-catalogo th {
+    background-color: var(--mat-sys-surface-container-high);
+    color: var(--mat-sys-on-surface);
+}
+
+.tabela-catalogo th:last-child,
+.tabela-catalogo td:last-child {
+    text-align: end;
+}
+
+.tabela-catalogo a {
+    overflow-wrap: anywhere;
+}
